@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795941989628,
+  "lastUpdate": 1795943562923,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7259,6 +7259,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0089601934,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ec46c978ddd88000794c83eef55d452b93895c5",
+          "message": "fix(kitty): send Alt from the left Option key on macOS (#669)\n\nAlt+key combos outside a hand-picked list (Alt+M in agy, for one) typed\na unicode character, because `macos_option_as_alt` was off. Left Option\nnow sends Alt for every key; right Option keeps native input for the\nsymbols the Finnish layout types with Option. Per-letter `send_text`\nmaps removed as redundant; Alt+arrow maps kept for zsh word motion.\n\nApplied locally with `just apply ~/.config/kitty/kitty.conf`; a manual\nAlt+M check in agy after a kitty config reload is still pending.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01JkCD99c6bp5n4hpkqprxaj\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T09:12:05Z",
+          "tree_id": "b4ba9055e067639a60c4684b13bf5be62a1d43b7",
+          "url": "https://github.com/laurigates/dotfiles/commit/8ec46c978ddd88000794c83eef55d452b93895c5"
+        },
+        "date": 1795943562477,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.08137416100000001,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.001170877,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0009892952,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.007435860000000001,
             "unit": "s"
           }
         ]
