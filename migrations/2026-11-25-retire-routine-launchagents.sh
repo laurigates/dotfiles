@@ -26,14 +26,18 @@ migration_check() {
     return $rc
 }
 
+# A job that fails to unload keeps its plist, and apply fails so the
+# migration stays pending.
 migration_apply() {
-    local j
+    local j rc=0
     for j in "${jobs[@]}"; do
         if launch_agent_loaded "com.lgates.$j"; then
-            launchctl bootout "gui/$(id -u)/com.lgates.$j" && echo "unloaded com.lgates.$j"
+            if launchctl bootout "gui/$(id -u)/com.lgates.$j"; then echo "unloaded com.lgates.$j"
+            else echo "error: could not unload com.lgates.$j" >&2; rc=1; continue; fi
         fi
-        remove_paths "$LA/com.lgates.$j.plist"
+        remove_paths "$LA/com.lgates.$j.plist" || rc=1
     done
+    return $rc
 }
 
 migration_main "$@"

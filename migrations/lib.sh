@@ -22,11 +22,15 @@ found_paths() {
 }
 
 # remove_paths <path>...: remove each present path (files, dirs, symlinks).
+# Fails if any removal failed, so the runner does not record the migration.
 remove_paths() {
-    local p
+    local p rc=0
     for p in "$@"; do
-        if present "$p"; then rm -rf -- "$p" && echo "removed $(tildify "$p")"; fi
+        present "$p" || continue
+        if rm -rf -- "$p" && ! present "$p"; then echo "removed $(tildify "$p")"
+        else echo "error: could not remove $(tildify "$p")" >&2; rc=1; fi
     done
+    return $rc
 }
 
 # rmdir_if_empty <dir>...: remove each directory that exists and is empty.
@@ -45,10 +49,12 @@ uv_tool_installed() {
 }
 
 # mise_tool_installed <backend:tool>: `--dry-run-code` exits 1 when there is
-# something to uninstall.
+# something to uninstall. Any other status (an error) counts as not installed.
 mise_tool_installed() {
     command -v mise >/dev/null 2>&1 || return 1
-    ! mise uninstall --all --dry-run-code "$1" >/dev/null 2>&1
+    local rc=0
+    mise uninstall --all --dry-run-code "$1" >/dev/null 2>&1 || rc=$?
+    [ "$rc" -eq 1 ]
 }
 
 launch_agent_loaded() {

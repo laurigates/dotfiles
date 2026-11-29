@@ -7,16 +7,28 @@
 # expires: 2027-05-29
 #
 # chezmoi never removes a target it ignores, so .chezmoiremove cannot clean
-# these up. ~/nixos is removed only when it holds flake.nix (the repo's flake);
-# any other ~/nixos is not ours and is left alone.
+# these up. ~/nixos is removed only when it holds flake.nix and every file in
+# it has a counterpart in the repo's nixos/; a ~/nixos holding anything else
+# is not (only) ours and is left alone.
 set -euo pipefail
 # shellcheck source=migrations/lib.sh
 . "$(dirname "$0")/lib.sh"
 
+REPO_NIXOS="$(cd "$(dirname "$0")/.." && pwd)/nixos"
+
+# home_nixos_is_ours: ~/nixos has flake.nix and no file the repo's nixos/ lacks.
+home_nixos_is_ours() {
+    [ -f "$HOME/nixos/flake.nix" ] && [ -d "$REPO_NIXOS" ] || return 1
+    local f
+    while IFS= read -r f; do
+        [ -f "$REPO_NIXOS/${f#"$HOME/nixos/"}" ] || return 1
+    done < <(find "$HOME/nixos" -type f -o -type l)
+}
+
 # targets: set the caller's t to the paths this migration owns.
 targets() {
     t=("$HOME/renovate.json5" "$HOME/macos-settings.toml")
-    if [ -f "$HOME/nixos/flake.nix" ]; then t+=("$HOME/nixos"); fi
+    if home_nixos_is_ours; then t+=("$HOME/nixos"); fi
 }
 
 migration_check() { local t; targets; found_paths "${t[@]}"; }

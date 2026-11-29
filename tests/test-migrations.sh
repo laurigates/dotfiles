@@ -70,7 +70,10 @@ cat >"$fx/bin/mise" <<'EOF'
 #!/usr/bin/env bash
 db="$STUB_DB/mise"; touch "$db"
 [ "$1 $2" = "uninstall --all" ] || exit 2
-if [ "$3" = "--dry-run-code" ]; then grep -qx "$4" "$db" && exit 1; exit 0; fi
+if [ "$3" = "--dry-run-code" ]; then
+  grep -qx "$4" "$STUB_DB/mise-error" 2>/dev/null && exit 2
+  grep -qx "$4" "$db" && exit 1; exit 0
+fi
 grep -vx "$3" "$db" >"$db.n"; mv "$db.n" "$db"; echo "mise uninstall $3" >>"$STUB_DB/log"
 EOF
 cat >"$fx/bin/launchctl" <<'EOF'
@@ -79,7 +82,8 @@ db="$STUB_DB/launchctl"; touch "$db"
 label="${2##*/}"
 case "$1" in
   print) grep -qx "$label" "$db" ;;
-  bootout) grep -qx "$label" "$db" || exit 3
+  bootout) grep -qx "$label" "$STUB_DB/launchctl-fail" 2>/dev/null && exit 5
+           grep -qx "$label" "$db" || exit 3
            grep -vx "$label" "$db" >"$db.n"; mv "$db.n" "$db"; echo "launchctl bootout $label" >>"$STUB_DB/log" ;;
   *) exit 2 ;;
 esac
@@ -215,7 +219,22 @@ check "$id: all three removed" '[ ! -e "$HOME/renovate.json5" ] && [ ! -e "$HOME
 mkdir -p "$HOME/nixos"; echo mine >"$HOME/nixos/notes.txt"
 mig "$id" check >/dev/null; rc=$?
 check "$id: a ~/nixos without flake.nix is not ours and is left alone" '[ $rc -eq 1 ] && [ -e "$HOME/nixos/notes.txt" ]'
-rm -rf "$HOME/nixos"
+echo '{}' >"$HOME/nixos/flake.nix"
+mig "$id" check >/dev/null; rc=$?
+check "$id: a ~/nixos with flake.nix plus a file the repo lacks is left alone" '[ $rc -eq 1 ] && [ -e "$HOME/nixos/notes.txt" ]'
+rm -rf "$HOME/nixos"; mkdir -p "$HOME/nixos/modules"
+echo '{}' >"$HOME/nixos/flake.nix"; echo x >"$HOME/nixos/modules/networking.nix"
+mig "$id" apply >/dev/null; rc=$?
+check "$id: a ~/nixos holding only repo files is removed" '[ $rc -eq 0 ] && [ ! -e "$HOME/nixos" ]'
+if [ "$(id -u)" -ne 0 ]; then
+    echo '{}' >"$HOME/renovate.json5"; chmod a-w "$HOME"
+    mig "$id" apply >/dev/null 2>&1; rc=$?
+    chmod u+w "$HOME"
+    check "$id: a removal that fails fails apply" '[ $rc -ne 0 ] && [ -e "$HOME/renovate.json5" ]'
+    rm -f "$HOME/renovate.json5"
+else
+    echo "skip: removal-failure case (root can remove from a read-only directory)"
+fi
 
 id=2026-11-04-remove-launchagents-on-linux
 la="$HOME/Library/LaunchAgents"; mkdir -p "$la"
@@ -252,6 +271,10 @@ id=2026-09-04-uninstall-vectorcode
 echo "vectorcode v0.7.20" >"$STUB_DB/uv"; echo "pipx:vectorcode" >"$STUB_DB/mise"
 cycle "$id"
 check "$id: both installs gone" '[ ! -s "$STUB_DB/uv" ] && [ ! -s "$STUB_DB/mise" ]'
+echo "pipx:vectorcode" >"$STUB_DB/mise-error"
+mig "$id" check >/dev/null; rc=$?
+check "$id: a mise error (not exit 1) reads as not installed" '[ $rc -eq 1 ]'
+rm -f "$STUB_DB/mise-error"
 
 id=2026-11-25-retire-routine-launchagents
 mkdir -p "$la"
@@ -263,6 +286,11 @@ cycle "$id"
 check "$id: dangling symlinks removed, fvh-triage booted out" \
     '[ -z "$(find "$la" -name "com.lgates.*")" ] && grep -q "launchctl bootout com.lgates.fvh-triage" "$STUB_DB/log"'
 check "$id: nblm-audit (not yet retired) stays loaded" 'grep -qx com.lgates.nblm-audit "$STUB_DB/launchctl"'
+echo com.lgates.branch-audit >"$STUB_DB/launchctl"; echo com.lgates.branch-audit >"$STUB_DB/launchctl-fail"
+echo plist >"$la/com.lgates.branch-audit.plist"
+mig "$id" apply >/dev/null 2>&1; rc=$?
+check "$id: a failed bootout fails apply and keeps the plist" '[ $rc -ne 0 ] && [ -e "$la/com.lgates.branch-audit.plist" ]'
+rm -f "$STUB_DB/launchctl-fail"
 : >"$STUB_DB/launchctl"; rm -rf "$HOME/Library"
 
 id=2026-11-26-move-api-tokens-to-fnox
