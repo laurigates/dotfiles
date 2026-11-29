@@ -213,7 +213,7 @@ cycle() {
 echo "--- real migrations: plant, apply, re-check"
 id=2026-10-17-remove-repo-meta-from-home
 echo '{}' >"$HOME/renovate.json5"; echo x >"$HOME/macos-settings.toml"
-mkdir -p "$HOME/nixos"; echo '{}' >"$HOME/nixos/flake.nix"
+mkdir -p "$HOME/nixos"; cp "$REPO_DIR/nixos/flake.nix" "$HOME/nixos/flake.nix"
 cycle "$id"
 check "$id: all three removed" '[ ! -e "$HOME/renovate.json5" ] && [ ! -e "$HOME/macos-settings.toml" ] && [ ! -e "$HOME/nixos" ]'
 mkdir -p "$HOME/nixos"; echo mine >"$HOME/nixos/notes.txt"
@@ -223,9 +223,12 @@ echo '{}' >"$HOME/nixos/flake.nix"
 mig "$id" check >/dev/null; rc=$?
 check "$id: a ~/nixos with flake.nix plus a file the repo lacks is left alone" '[ $rc -eq 1 ] && [ -e "$HOME/nixos/notes.txt" ]'
 rm -rf "$HOME/nixos"; mkdir -p "$HOME/nixos/modules"
-echo '{}' >"$HOME/nixos/flake.nix"; echo x >"$HOME/nixos/modules/networking.nix"
+cp "$REPO_DIR/nixos/flake.nix" "$HOME/nixos/flake.nix"; echo edited >"$HOME/nixos/modules/networking.nix"
+mig "$id" check >/dev/null; rc=$?
+check "$id: a ~/nixos with a locally edited repo file is left alone" '[ $rc -eq 1 ] && [ -e "$HOME/nixos/modules/networking.nix" ]'
+cp "$REPO_DIR/nixos/modules/networking.nix" "$HOME/nixos/modules/networking.nix"
 mig "$id" apply >/dev/null; rc=$?
-check "$id: a ~/nixos holding only repo files is removed" '[ $rc -eq 0 ] && [ ! -e "$HOME/nixos" ]'
+check "$id: a ~/nixos identical to repo files is removed" '[ $rc -eq 0 ] && [ ! -e "$HOME/nixos" ]'
 if [ "$(id -u)" -ne 0 ]; then
     echo '{}' >"$HOME/renovate.json5"; chmod a-w "$HOME"
     mig "$id" apply >/dev/null 2>&1; rc=$?
@@ -272,8 +275,12 @@ echo "vectorcode v0.7.20" >"$STUB_DB/uv"; echo "pipx:vectorcode" >"$STUB_DB/mise
 cycle "$id"
 check "$id: both installs gone" '[ ! -s "$STUB_DB/uv" ] && [ ! -s "$STUB_DB/mise" ]'
 echo "pipx:vectorcode" >"$STUB_DB/mise-error"
-mig "$id" check >/dev/null; rc=$?
-check "$id: a mise error (not exit 1) reads as not installed" '[ $rc -eq 1 ]'
+mig "$id" check >/dev/null 2>&1; rc=$?
+check "$id: a mise error fails check with 2 (reported, not guessed)" '[ $rc -eq 2 ]'
+echo "pipx:vectorcode" >"$STUB_DB/mise"
+mig "$id" apply >/dev/null 2>&1; rc=$?
+check "$id: a mise error fails apply" '[ $rc -ne 0 ] && grep -qx pipx:vectorcode "$STUB_DB/mise"'
+: >"$STUB_DB/mise"
 rm -f "$STUB_DB/mise-error"
 
 id=2026-11-25-retire-routine-launchagents

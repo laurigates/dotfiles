@@ -49,12 +49,17 @@ uv_tool_installed() {
 }
 
 # mise_tool_installed <backend:tool>: `--dry-run-code` exits 1 when there is
-# something to uninstall. Any other status (an error) counts as not installed.
+# something to uninstall and 0 when not. Any other status exits the migration
+# with 2, which the runner reports as an error instead of guessing.
 mise_tool_installed() {
     command -v mise >/dev/null 2>&1 || return 1
     local rc=0
     mise uninstall --all --dry-run-code "$1" >/dev/null 2>&1 || rc=$?
-    [ "$rc" -eq 1 ]
+    case $rc in
+        1) return 0 ;;
+        0) return 1 ;;
+        *) echo "error: mise uninstall --dry-run-code $1 exited $rc" >&2; exit 2 ;;
+    esac
 }
 
 launch_agent_loaded() {

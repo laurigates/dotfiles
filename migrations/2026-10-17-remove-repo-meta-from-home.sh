@@ -8,20 +8,22 @@
 #
 # chezmoi never removes a target it ignores, so .chezmoiremove cannot clean
 # these up. ~/nixos is removed only when it holds flake.nix and every file in
-# it has a counterpart in the repo's nixos/; a ~/nixos holding anything else
-# is not (only) ours and is left alone.
+# it is identical to its counterpart in the repo's nixos/; a ~/nixos holding
+# anything else (a foreign file, a local edit, an older copy) is left alone and
+# gets the step by hand from #442.
 set -euo pipefail
 # shellcheck source=migrations/lib.sh
 . "$(dirname "$0")/lib.sh"
 
 REPO_NIXOS="$(cd "$(dirname "$0")/.." && pwd)/nixos"
 
-# home_nixos_is_ours: ~/nixos has flake.nix and no file the repo's nixos/ lacks.
+# home_nixos_is_ours: ~/nixos has flake.nix and every file in it is identical
+# to the repo's nixos/ copy.
 home_nixos_is_ours() {
     [ -f "$HOME/nixos/flake.nix" ] && [ -d "$REPO_NIXOS" ] || return 1
     local f
     while IFS= read -r f; do
-        [ -f "$REPO_NIXOS/${f#"$HOME/nixos/"}" ] || return 1
+        cmp -s "$f" "$REPO_NIXOS/${f#"$HOME/nixos/"}" || return 1
     done < <(find "$HOME/nixos" -type f -o -type l)
 }
 
