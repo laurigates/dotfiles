@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795812477632,
+  "lastUpdate": 1795941989628,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7215,6 +7215,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.009603216000000001,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "8a283b00633ce75a58c1fd13c9a85568a8d90c3a",
+          "message": "fix(claude): use ~/repos in the repos CLAUDE.md worktree command\n\nprivate_repos/CLAUDE.md renders to ~/repos/CLAUDE.md and loads into every\nsession under ~/repos. Its nested-checkout worktree command hardcoded the\nmacOS home directory, so on Linux an agent following it literally targeted a\npath that does not exist. The command runs in a shell, so ~/repos expands on\nboth platforms without turning the file into a template. No other line in\nthe file hardcodes a home directory.\n\nNo regression test: no harness covers private_repos/CLAUDE.md.\n\nFixes #645\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JkCD9A2ubRCxndy4ivbByH",
+          "timestamp": "2026-11-29T10:45:48+02:00",
+          "tree_id": "464f88c52fdaf9f2e60b6db0f0016d0a142d8017",
+          "url": "https://github.com/laurigates/dotfiles/commit/8a283b00633ce75a58c1fd13c9a85568a8d90c3a"
+        },
+        "date": 1795941989159,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.095788158,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012672146000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010722686000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0089601934,
             "unit": "s"
           }
         ]
