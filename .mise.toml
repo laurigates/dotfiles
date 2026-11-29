@@ -67,7 +67,7 @@ fi
 # ----------------------------------------------------------------------------
 [tasks.test]
 description = "Run all tests (linting + setup verification + plugin refs + context budget + container testing)"
-depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:organize-stars", "test:cloud-env", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:downloads-tidy", "docker"]
+depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:organize-stars", "test:cloud-env", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:downloads-tidy", "test:migrations", "docker"]
 
 [tasks."test:setup"]
 description = "Test initial setup script handles missing commands gracefully (Issue #128)"
@@ -148,6 +148,10 @@ run = "tests/test-post-sync.sh"
 [tasks."test:downloads-tidy"]
 description = "Regression test: downloads-tidy.sh rm's secrets only off-hours, reports gitleaks-only hits, trashes installers/duplicates, and prints no key material"
 run = "tests/test-downloads-tidy.sh"
+
+[tasks."test:migrations"]
+description = "Regression test: per-machine migrations carry commit/ref/expiry metadata, none is expired, the runner offers only pending ones and records y/n, and each migration's check/apply cycle is idempotent"
+run = "tests/test-migrations.sh"
 
 [tasks."test:mise-tasks"]
 description = "Regression test: repo tasks run in the checkout, and lint tasks fail on findings and on a broken linter (#398)"

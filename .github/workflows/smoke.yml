@@ -90,6 +90,12 @@ jobs:
         # A plain-named source-root file not in .chezmoiignore lands in $HOME.
         run: tests/test-chezmoi-root-meta.sh
 
+      - name: Check per-machine migrations
+        # Metadata on every migrations/*.sh, the expiry tripwire (an expired
+        # migration fails until it is deleted), runner y/n/s behaviour, and
+        # each migration's check/apply cycle against stubbed uv/mise/launchctl.
+        run: tests/test-migrations.sh
+
       - name: Check Claude skills and settings (#513)
         # SKILL.md frontmatter (name, description, model) and the
         # ~/.claude/settings.json modify_ script's JSON, plus planted-bad controls.

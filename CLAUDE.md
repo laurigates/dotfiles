@@ -78,6 +78,7 @@ checkout or worktree you invoke them from.
 - `.mise.toml` — chezmoi and shellcheck pins, and the tasks for working in this repo (lint, test, apply, …)
 - `private_dot_config/nvim/` — Neovim setup (see `nvim/CLAUDE.md`)
 - `private_dot_config/private_fish/` — Fish shell (experimental)
+- `migrations/` — one-off per-machine cleanups `chezmoi apply` cannot do (ignored targets, retired tools/LaunchAgents); `just migrate` prompts for each, every script names its commit and issue and expires after six months (see `migrations/README.md`). A PR that leaves an "on each machine, run …" step adds a migration instead
 - `justfile` — Task runner recipes (`just --list`); shared modules in `private_dot_config/just/*.just` (see `docs/justfile-architecture.md`)
 - No `mise.lock` is committed; the CI toolchain is pinned to exact versions instead, enforced by `tests/test-ci-pins.sh`. What is pinned and what still floats: the 2026-10 note in [ADR-0002](docs/adrs/0002-unified-tool-version-management-mise.md)
 

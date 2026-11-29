@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Runs after every `chezmoi apply`: prints one line when per-machine migrations
+# (migrations/, run by `just migrate`) are pending, so a cleanup that apply
+# cannot do is not lost. Silent when there are none or the runner fails; the
+# runner's checks are read-only.
+src={{ .chezmoi.sourceDir | quote }}
+runner="$src/migrations/migrate.sh"
+[ -f "$runner" ] || exit 0
+n=$(bash "$runner" count 2>/dev/null) || exit 0
+if [ "${n:-0}" -gt 0 ] 2>/dev/null; then
+    echo "dotfiles: $n pending per-machine migration(s). Review with: just -f $src/justfile migrate"
+fi
+exit 0
