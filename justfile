@@ -284,6 +284,19 @@ bump:
     BUMP=1 chezmoi apply
     @echo "{{GREEN}}✅ Bump complete!{{NORMAL}}"
 
+# One-off per-machine cleanups chezmoi apply cannot do (deleting ignored
+# targets, uninstalling retired tools, unloading retired LaunchAgents). Each is
+# a script in migrations/ traced to its commit and issue; see migrations/README.md.
+# List pending per-machine migrations (read-only)
+[group: "maintain"]
+migrations:
+    @migrations/migrate.sh list
+
+# Describe each pending per-machine migration and prompt y/n/s
+[group: "maintain"]
+migrate:
+    @migrations/migrate.sh run
+
 # Update Claude CLI zsh completion
 [group: "maintain"]
 update-claude-completion:
