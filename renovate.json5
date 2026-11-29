@@ -25,6 +25,16 @@
   platformAutomerge: true,
   packageRules: [
     {
+      description: 'laurigates/.github is pinned to a commit SHA with no tags behind it; the git-refs custom manager tracks it, so the pre-commit manager must not also look it up.',
+      matchManagers: [
+        'pre-commit',
+      ],
+      matchPackageNames: [
+        'laurigates/.github',
+      ],
+      enabled: false,
+    },
+    {
       description: 'Automerge patch and minor updates',
       matchUpdateTypes: [
         'patch',
@@ -122,6 +132,20 @@
     enabled: true,
   },
   customManagers: [
+    {
+      customType: 'regex',
+      description: "The laurigates/.github pre-commit hook rev (no-closing-keywords). That repo has no tags, so the pre-commit manager cannot bump it; git-refs follows the head of its main.",
+      managerFilePatterns: [
+        '/^\\.pre-commit-config\\.yaml$/',
+      ],
+      matchStrings: [
+        'repo: https://github\\.com/laurigates/\\.github\\s+rev: (?<currentDigest>[0-9a-f]{40})',
+      ],
+      currentValueTemplate: 'main',
+      depNameTemplate: 'laurigates/.github',
+      packageNameTemplate: 'https://github.com/laurigates/.github',
+      datasourceTemplate: 'git-refs',
+    },
     {
       customType: 'regex',
       description: 'Update git repos in .chezmoiexternal.toml',

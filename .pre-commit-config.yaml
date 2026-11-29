@@ -28,6 +28,14 @@ repos:
       - id: conventional-pre-commit
         stages: [commit-msg]
         args: []
+  # A closing keyword ("Fixes #N") in a commit message closes the issue when
+  # the commit lands on main, whatever the PR body says. Closing keywords go in
+  # the PR body only. laurigates/.github has no tags, so rev is a commit SHA on
+  # its main, tracked by a git-refs custom manager in renovate.json5.
+  - repo: https://github.com/laurigates/.github
+    rev: 53323dfba438dcfc711a4c29f6cefc34724f040a
+    hooks:
+      - id: no-closing-keywords
   - repo: https://github.com/JohnnyMorganz/StyLua
     rev: v2.6.0
     hooks:
