@@ -13,13 +13,13 @@ set -euo pipefail
 # shellcheck source=migrations/lib.sh
 . "$(dirname "$0")/lib.sh"
 
+# targets: set the caller's t to the paths this migration owns.
 targets() {
-    echo "$HOME/renovate.json5"
-    echo "$HOME/macos-settings.toml"
-    if [ -f "$HOME/nixos/flake.nix" ]; then echo "$HOME/nixos"; fi
+    t=("$HOME/renovate.json5" "$HOME/macos-settings.toml")
+    if [ -f "$HOME/nixos/flake.nix" ]; then t+=("$HOME/nixos"); fi
 }
 
-migration_check() { local t; mapfile -t t < <(targets); found_paths "${t[@]}"; }
-migration_apply() { local t; mapfile -t t < <(targets); remove_paths "${t[@]}"; }
+migration_check() { local t; targets; found_paths "${t[@]}"; }
+migration_apply() { local t; targets; remove_paths "${t[@]}"; }
 
 migration_main "$@"

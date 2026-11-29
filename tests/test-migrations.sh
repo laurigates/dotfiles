@@ -28,6 +28,7 @@
 # MIGRATIONS_DIR; the real migrations are checked in place.
 #
 # Usage: tests/test-migrations.sh
+#   MIGRATIONS_BASH=/bin/bash tests/test-migrations.sh   # macOS: run under bash 3.2
 
 set -uo pipefail
 
@@ -89,7 +90,9 @@ for t in uv mise launchctl; do
     [ "$(command -v "$t")" = "$fx/bin/$t" ] || { fail "stub $t is not first on PATH"; exit 1; }
 done
 
-runner() { bash "$RUNNER" "$@"; }
+SH="${MIGRATIONS_BASH:-bash}"
+echo "interpreter: $("$SH" -c 'echo "$BASH $BASH_VERSION"')"
+runner() { "$SH" "$RUNNER" "$@"; }
 
 # ── Static: the real migrations ────────────────────────────────────────────────
 echo "--- real migrations: metadata and expiry"
@@ -99,6 +102,12 @@ out=$(MIGRATIONS_TODAY="$(date +%F)" runner expired 2>&1); rc=$?
 check "no migration is past its expiry date (delete expired ones)" '[ $rc -eq 0 ]' || echo "$out"
 n_real=$(find "$MIG_DIR" -maxdepth 1 -name '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.sh' | wc -l)
 check "migrations/ holds at least one migration ($n_real)" '[ "$n_real" -gt 0 ]'
+
+# macOS runs /bin/bash 3.2 when Homebrew bash is not first on PATH. The macOS
+# CI job runs this test under it; this grep catches the common bash 4+
+# constructs on Linux too.
+b4=$(grep -nE '\b(mapfile|readarray|declare -A|local -A|typeset -A)\b|\$\{[a-zA-Z_]+(,,|\^\^)\}|\|&|"\$\{!PENDING' "$MIG_DIR"/*.sh || true)
+check "no bash 4+ construct in migrations/ (bash 3.2 on macOS)" '[ -z "$b4" ]' || echo "$b4"
 
 # ── Fixture migrations for runner behaviour ────────────────────────────────────
 FIX="$fx/m"
@@ -181,11 +190,11 @@ unset MIGRATIONS_DIR
 # ── Real migrations: behaviour in the sandbox ──────────────────────────────────
 echo "--- real migrations: nothing to do on a clean home"
 for m in "$MIG_DIR"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.sh; do
-    bash "$m" check >/dev/null 2>&1; rc=$?
+    "$SH" "$m" check >/dev/null 2>&1; rc=$?
     check "$(basename "$m" .sh): check exits 1 on a clean home" '[ $rc -eq 1 ]'
 done
 
-mig() { bash "$MIG_DIR/$1.sh" "${@:2}"; }
+mig() { "$SH" "$MIG_DIR/$1.sh" "${@:2}"; }
 # cycle <id> <what>: check true, apply, check false, apply again is a no-op.
 cycle() {
     local id=$1

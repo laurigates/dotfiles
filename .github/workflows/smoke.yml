@@ -325,3 +325,8 @@ jobs:
         # fails unless the suite above notices. It runs that suite once per
         # mutation, which is why `mise run test` leaves it out.
         run: python3 tests/test-gh-wrappers-teeth.py --zsh /bin/zsh
+
+      - name: Check per-machine migrations under macOS /bin/bash (3.2)
+        # The runner and every migration run under the system bash, which a
+        # Mac without Homebrew bash first on PATH uses for `just migrate`.
+        run: MIGRATIONS_BASH=/bin/bash /bin/bash tests/test-migrations.sh

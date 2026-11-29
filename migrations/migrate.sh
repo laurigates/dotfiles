@@ -29,6 +29,9 @@
 
 set -euo pipefail
 
+# Migrations run under the interpreter running this script, so a run under
+# macOS /bin/bash (3.2) checks them under 3.2 too.
+SH="${BASH:-bash}"
 DIR="${MIGRATIONS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 STATE="${MIGRATIONS_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/migrations.tsv}"
 TODAY="${MIGRATIONS_TODAY:-$(date +%F)}"
@@ -55,6 +58,14 @@ migrations() {
 # meta <file> <key>: value of "# key: value" in the header (first 20 lines).
 meta() { sed -n "1,20s/^# $2: //p" "$1" | head -n 1; }
 
+# meta_words <file> <key>: the value's space-separated words, one per line,
+# without glob expansion.
+meta_words() {
+    local w
+    read -ra w <<<"$(meta "$1" "$2")"
+    if [ "${#w[@]}" -gt 0 ]; then printf '%s\n' "${w[@]}"; fi
+}
+
 id_of() { local b; b=$(basename "$1"); echo "${b%.sh}"; }
 
 recorded() { [ -f "$STATE" ] && awk -F'\t' -v id="$1" '$1 == id { f = 1 } END { exit !f }' "$STATE"; }
@@ -74,12 +85,12 @@ os_matches() {
 # urls <file>: commit and issue/PR links, one per line.
 urls() {
     local t
-    for t in $(meta "$1" commit); do
+    while IFS= read -r t; do
         echo "https://github.com/${t%@*}/commit/${t#*@}"
-    done
-    for t in $(meta "$1" refs); do
+    done < <(meta_words "$1" commit)
+    while IFS= read -r t; do
         echo "https://github.com/${t%#*}/issues/${t#*#}"
-    done
+    done < <(meta_words "$1" refs)
 }
 
 describe() {
@@ -103,7 +114,7 @@ collect() {
         expired "$f" && continue
         os_matches "$f" || continue
         recorded "$(id_of "$f")" && continue
-        rc=0; out=$(bash "$f" check 2>&1) || rc=$?
+        rc=0; out=$("$SH" "$f" check 2>&1) || rc=$?
         case $rc in
             0) PENDING+=("$f"); FOUND+=("$out") ;;
             1) ;;
@@ -118,27 +129,30 @@ collect() {
 cmd_count() { local rc=0; collect || rc=$?; echo "${#PENDING[@]}"; return $rc; }
 
 cmd_list() {
-    local rc=0 i
+    local rc=0 i=0
     collect || rc=$?
-    for i in "${!PENDING[@]}"; do describe "${PENDING[$i]}" "${FOUND[$i]}"; done
+    while [ "$i" -lt "${#PENDING[@]}" ]; do
+        describe "${PENDING[$i]}" "${FOUND[$i]}"
+        i=$((i + 1))
+    done
     echo "${#PENDING[@]} pending migration(s) for this machine ($MIGRATIONS_OS)."
     return $rc
 }
 
 cmd_run() {
-    local rc=0 i f id ans eof=0
+    local rc=0 i=0 f found id ans eof=0
     collect || rc=$?
     if [ "${#PENDING[@]}" -eq 0 ]; then echo "No pending migrations."; return $rc; fi
-    for i in "${!PENDING[@]}"; do
-        f=${PENDING[$i]}; id=$(id_of "$f")
-        describe "$f" "${FOUND[$i]}"
+    while [ "$i" -lt "${#PENDING[@]}" ]; do
+        f=${PENDING[$i]}; found=${FOUND[$i]}; id=$(id_of "$f"); i=$((i + 1))
+        describe "$f" "$found"
         if [ $eof -eq 1 ]; then ans=s; else
             printf '   Apply? [y]es / [n]o, never ask again / [s]kip for now: '
             IFS= read -r ans || { eof=1; ans=s; echo; }
         fi
         case "$ans" in
             y | Y | yes)
-                if bash "$f" apply; then record "$id" applied; echo "   applied"
+                if "$SH" "$f" apply; then record "$id" applied; echo "   applied"
                 else echo "   error: apply failed; not recorded" >&2; rc=1; fi ;;
             n | N | no) record "$id" declined; echo "   declined" ;;
             *) echo "   skipped" ;;
@@ -162,8 +176,8 @@ cmd_validate() {
             [ -z "$v" ] || [[ "$v" =~ $DATE_RE ]] || bad "$k '$v' is not YYYY-MM-DD"
         done
         [[ "$(meta "$f" added)" < "$(meta "$f" expires)" ]] || bad "expires is not after added"
-        for t in $(meta "$f" commit); do [[ "$t" =~ $COMMIT_RE ]] || bad "commit '$t' is not owner/repo@sha"; done
-        for t in $(meta "$f" refs); do [[ "$t" =~ $REF_RE ]] || bad "ref '$t' is not owner/repo#N"; done
+        while IFS= read -r t; do [[ "$t" =~ $COMMIT_RE ]] || bad "commit '$t' is not owner/repo@sha"; done < <(meta_words "$f" commit)
+        while IFS= read -r t; do [[ "$t" =~ $REF_RE ]] || bad "ref '$t' is not owner/repo#N"; done < <(meta_words "$f" refs)
         grep -qE '^migration_main "\$@"|check\)' "$f" || bad "neither migration_main nor a check) case"
     done < <(migrations)
     return $problems
