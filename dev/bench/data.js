@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795948696891,
+  "lastUpdate": 1795950047391,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7391,6 +7391,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.008743338200000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4d11ddabb2d16fc6f06793773e83d8f4e9ee9c0b",
+          "message": "feat(scripts): codify per-machine cleanups as traceable migrations (#671)\n\nSteps that `chezmoi apply` cannot do (deleting a target chezmoi now\nignores, uninstalling a tool dropped from an install list, unloading a\nretired LaunchAgent) lived only as \"on each machine, run ...\" lines in PR\nbodies and issues, and were lost.\n\nmigrations/ holds one script per step, YYYY-MM-DD-<slug>.sh, with a header\nnaming its commit(s), issue/PR refs, OS scope and an expiry six months out,\nand a read-only check / idempotent apply interface (helpers in lib.sh).\n`just migrations` lists what is pending on this machine; `just migrate`\ndescribes each and prompts y (apply, record), n (decline, never ask again)\nor s (ask next time). The record lives in\n~/.local/state/dotfiles/migrations.tsv. A run_after_ script prints one line\nafter every apply while anything is pending. An expired migration is never\noffered, and tests/test-migrations.sh fails until it is deleted.\n\nSeeded from #442 and #543 and backfilled from per-machine steps in\ndotfiles and repos-claude-config: kitty-show-image skill (#575),\ntelegram-send (#605), pal-mcp-server (#658), vectorcode (#402), the fnox\nmove (#649), and the retired routine LaunchAgents\n(repos-claude-config#185, #153).\n\nReview fixes: runs under macOS bash 3.2 (the macOS job runs the test under\n/bin/bash); a partial removal, failed bootout or unexpected mise status\nfails apply instead of being recorded; ~/nixos is removed only when every\nfile in it is identical to the repo's nixos/ copy.\n\nRefs #442, #543, #575, #658, #649, #597, #670\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JkCD9AMQbExFbyohSqbdvQ",
+          "timestamp": "2026-11-29T10:59:50Z",
+          "tree_id": "391f4fee1c27a48eb87402927b144f0f35672f0d",
+          "url": "https://github.com/laurigates/dotfiles/commit/4d11ddabb2d16fc6f06793773e83d8f4e9ee9c0b"
+        },
+        "date": 1795950047103,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.1339525196666667,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0015594932000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.001306332,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.011030238600000002,
             "unit": "s"
           }
         ]
