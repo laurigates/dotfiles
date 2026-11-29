@@ -532,8 +532,10 @@ hide_window_decorations no
 
 # WARNING! Enabling this might change how you type certain symbols like ~, @, $, etc.
 # You might need to use Shift+Option or other combinations depending on your keyboard layout.
-# macos_option_as_alt yes
-# We will map specific opt+key combinations below instead of using this global setting.
+# Left Option sends Alt (every combo reaches TUIs as Alt+key); right Option
+# keeps native macOS input for symbols the Finnish layout types with Option
+# (@ £ $ { } [ ] | \).
+macos_option_as_alt left
 
 #: Use the option key as an alt key. With this set to no (default), kitty will
 #: use the macOS native Option+Key = unicode character behavior. This
@@ -955,25 +957,11 @@ map cmd+shift+c launch --type=overlay --title="Claude Sessions" ~/.claude/show-s
 #: # endregion
 
 {{ if eq .chezmoi.os "darwin" -}}
-# Custom Option/Alt key mappings for macOS (when macos_option_as_alt is no)
-# Send ESC+key sequence for common Alt shortcuts
+# Alt+arrow sends CSI 1;3D/C, which zsh's emacs keymap does not bind;
+# send ESC+b/f so word motion keeps working
 # backward-word
-map opt+b send_text all \x1bb
-# forward-word
-map opt+f send_text all \x1bf
-# kill-word
-map opt+d send_text all \x1bd
-# capitalize-word / custom binding (like fzf-cd-widget)
-map opt+c send_text all \x1bc
-# Send ESC+h/i/j/k/l for Neovim Alt key support (M-h, M-i, etc.)
-map opt+h send_text all \x1bh
-map opt+i send_text all \x1bi
-map opt+j send_text all \x1bj
-map opt+k send_text all \x1bk
-map opt+l send_text all \x1bl
-# backward-word (alt+arrow)
 map opt+left send_text all \x1bb
-# forward-word (alt+arrow)
+# forward-word
 map opt+right send_text all \x1bf
 # backward-kill-word
 map opt+backspace send_text all \x1b\x7f
