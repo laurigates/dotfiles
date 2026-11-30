@@ -151,6 +151,11 @@ out=$(MIGRATIONS_OS=darwin runner list)
 check "list shows description, check output, commit URL and issue URL" \
     'grep -q "fixture 2026-01-01-a" <<<"$out" && grep -q "found thing-2026-01-01-a" <<<"$out" && grep -q "https://github.com/laurigates/dotfiles/commit/0123456789ab" <<<"$out" && grep -q "https://github.com/laurigates/dotfiles/issues/1" <<<"$out"'
 check "list omits the expired migration" '! grep -q 2026-01-04-d <<<"$out"'
+check "piped list output has no colour codes" '! grep -q $'"'"'\033\['"'"' <<<"$out"'
+out=$(FORCE_COLOR=1 MIGRATIONS_OS=darwin runner list)
+check "FORCE_COLOR colours piped list output" 'grep -q $'"'"'\033\['"'"' <<<"$out"'
+out=$(NO_COLOR=1 FORCE_COLOR=1 MIGRATIONS_OS=darwin runner list)
+check "NO_COLOR wins over FORCE_COLOR" '! grep -q $'"'"'\033\['"'"' <<<"$out"'
 out=$(runner expired); rc=$?
 check "expired exits 1 and names the expired fixture" '[ $rc -eq 1 ] && grep -q 2026-01-04-d <<<"$out"'
 

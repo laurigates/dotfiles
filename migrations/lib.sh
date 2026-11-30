@@ -7,6 +7,21 @@
 #          nothing to do. Read-only and fast: it runs on every `chezmoi apply`.
 #   apply  do the cleanup. Idempotent: a second run is a no-op.
 
+# Colour: on when stdout is a terminal, off when NO_COLOR is set, forced on by
+# FORCE_COLOR (https://no-color.org). Piped output, which the tests and the
+# chezmoi apply nudge read, stays plain text.
+# shellcheck disable=SC2034  # used by migrate.sh and the migrations that source this
+if [ -z "${NO_COLOR:-}" ] && { [ -n "${FORCE_COLOR:-}" ] || [ -t 1 ]; }; then
+    C_BOLD=$'\033[1m' C_DIM=$'\033[2m' C_RED=$'\033[31m' C_GREEN=$'\033[32m'
+    C_YELLOW=$'\033[33m' C_CYAN=$'\033[36m' C_RESET=$'\033[0m'
+else
+    C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_CYAN='' C_RESET=''
+fi
+
+# ok / err <message>: a green ✓ line on stdout, a red ✗ line on stderr.
+ok() { printf '%s✓%s %s\n' "$C_GREEN" "$C_RESET" "$*"; }
+err() { printf '%s✗ error:%s %s\n' "$C_RED" "$C_RESET" "$*" >&2; }
+
 # shellcheck disable=SC2088  # the ~ is display text, not a path to expand
 tildify() { case "$1" in "$HOME"/*) echo "~/${1#"$HOME"/}" ;; *) echo "$1" ;; esac; }
 
@@ -27,8 +42,8 @@ remove_paths() {
     local p rc=0
     for p in "$@"; do
         present "$p" || continue
-        if rm -rf -- "$p" && ! present "$p"; then echo "removed $(tildify "$p")"
-        else echo "error: could not remove $(tildify "$p")" >&2; rc=1; fi
+        if rm -rf -- "$p" && ! present "$p"; then ok "removed $(tildify "$p")"
+        else err "could not remove $(tildify "$p")"; rc=1; fi
     done
     return $rc
 }
@@ -37,7 +52,7 @@ remove_paths() {
 rmdir_if_empty() {
     local d
     for d in "$@"; do
-        if [ -d "$d" ] && [ -z "$(ls -A "$d")" ]; then rmdir "$d" && echo "removed $(tildify "$d")/"; fi
+        if [ -d "$d" ] && [ -z "$(ls -A "$d")" ]; then rmdir "$d" && ok "removed $(tildify "$d")/"; fi
     done
 }
 
@@ -58,7 +73,7 @@ mise_tool_installed() {
     case $rc in
         1) return 0 ;;
         0) return 1 ;;
-        *) echo "error: mise uninstall --dry-run-code $1 exited $rc" >&2; exit 2 ;;
+        *) err "mise uninstall --dry-run-code $1 exited $rc"; exit 2 ;;
     esac
 }
 

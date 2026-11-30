@@ -26,12 +26,15 @@
 #                     (${XDG_STATE_HOME:-~/.local/state}/dotfiles/migrations.tsv)
 #   MIGRATIONS_OS     darwin | linux (from uname -s)
 #   MIGRATIONS_TODAY  YYYY-MM-DD (today)
+#   NO_COLOR / FORCE_COLOR  colour off / on; by default on only on a terminal
 
 set -euo pipefail
 
 # Migrations run under the interpreter running this script, so a run under
 # macOS /bin/bash (3.2) checks them under 3.2 too.
 SH="${BASH:-bash}"
+# shellcheck source=migrations/lib.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 DIR="${MIGRATIONS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 STATE="${MIGRATIONS_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/migrations.tsv}"
 TODAY="${MIGRATIONS_TODAY:-$(date +%F)}"
@@ -82,25 +85,42 @@ os_matches() {
     [ "$os" = any ] || [ "$os" = "$MIGRATIONS_OS" ]
 }
 
-# urls <file>: commit and issue/PR links, one per line.
+# field <label> <value> [colour]: one indented "label  value" row, the label
+# padded so the values line up.
+field() { printf '   %s%-8s%s %s\n' "${3:-$C_DIM}" "$1" "$C_RESET" "$2"; }
+
+# urls <file>: commit and issue/PR links, one labelled row each.
 urls() {
     local t
     while IFS= read -r t; do
-        echo "https://github.com/${t%@*}/commit/${t#*@}"
+        field commit "https://github.com/${t%@*}/commit/${t#*@}"
     done < <(meta_words "$1" commit)
     while IFS= read -r t; do
-        echo "https://github.com/${t%#*}/issues/${t#*#}"
+        field ref "https://github.com/${t%#*}/issues/${t#*#}"
     done < <(meta_words "$1" refs)
 }
 
+# describe <file> <check output> [n/total]: a block per migration — bold
+# heading, description, what check found (yellow), then the trace links and
+# expiry dimmed.
 describe() {
-    local f=$1 found=$2
-    echo "── $(id_of "$f")"
+    local f=$1 found=$2 pos=${3:-} line
+    echo
+    printf '%s▸ %s%s%s%s\n' "$C_BOLD$C_CYAN" "$(id_of "$f")" "$C_RESET" \
+        "${pos:+ ${C_DIM}[$pos]}" "${pos:+$C_RESET}"
     echo "   $(meta "$f" description)"
-    local line
-    if [ -n "$found" ]; then while IFS= read -r line; do echo "   found: $line"; done <<<"$found"; fi
-    urls "$f" | sed 's/^/   /'
-    echo "   expires: $(meta "$f" expires)"
+    if [ -n "$found" ]; then
+        while IFS= read -r line; do field found "$line" "$C_YELLOW"; done <<<"$found"
+    fi
+    urls "$f"
+    field expires "$(meta "$f" expires)"
+}
+
+# summary <n>: closing line of list.
+summary() {
+    if [ "$1" -eq 0 ]; then ok "No pending migrations for this machine ($MIGRATIONS_OS)."
+    else echo; printf '%s%s pending migration(s)%s for this machine (%s). Review with: just migrate\n' \
+        "$C_BOLD$C_YELLOW" "$1" "$C_RESET" "$MIGRATIONS_OS"; fi
 }
 
 # Fills PENDING (files) and FOUND (check output, same index). Returns 1 when
@@ -118,7 +138,7 @@ collect() {
         case $rc in
             0) PENDING+=("$f"); FOUND+=("$out") ;;
             1) ;;
-            *) echo "error: $(id_of "$f"): check exited $rc" >&2
+            *) err "$(id_of "$f"): check exited $rc"
                [ -n "$out" ] && while IFS= read -r line; do echo "  $line" >&2; done <<<"$out"
                errors=1 ;;
         esac
@@ -135,35 +155,44 @@ cmd_list() {
         describe "${PENDING[$i]}" "${FOUND[$i]}"
         i=$((i + 1))
     done
-    echo "${#PENDING[@]} pending migration(s) for this machine ($MIGRATIONS_OS)."
+    summary "${#PENDING[@]}"
     return $rc
 }
 
 cmd_run() {
-    local rc=0 i=0 f found id ans eof=0
+    local rc=0 i=0 f found id ans eof=0 total applied=0 declined=0 skipped=0 failed=0
     collect || rc=$?
-    if [ "${#PENDING[@]}" -eq 0 ]; then echo "No pending migrations."; return $rc; fi
-    while [ "$i" -lt "${#PENDING[@]}" ]; do
+    total=${#PENDING[@]}
+    if [ "$total" -eq 0 ]; then ok "No pending migrations."; return $rc; fi
+    while [ "$i" -lt "$total" ]; do
         f=${PENDING[$i]}; found=${FOUND[$i]}; id=$(id_of "$f"); i=$((i + 1))
-        describe "$f" "$found"
+        describe "$f" "$found" "$i/$total"
         if [ $eof -eq 1 ]; then ans=s; else
-            printf '   Apply? [y]es / [n]o, never ask again / [s]kip for now: '
+            printf '   %sApply?%s %sy%s yes  %sn%s no, never ask again  %ss%s skip for now %s›%s ' \
+                "$C_BOLD" "$C_RESET" "$C_BOLD$C_GREEN" "$C_RESET" "$C_BOLD$C_RED" "$C_RESET" \
+                "$C_BOLD$C_YELLOW" "$C_RESET" "$C_DIM" "$C_RESET"
             IFS= read -r ans || { eof=1; ans=s; echo; }
         fi
         case "$ans" in
             y | Y | yes)
-                if "$SH" "$f" apply; then record "$id" applied; echo "   applied"
-                else echo "   error: apply failed; not recorded" >&2; rc=1; fi ;;
-            n | N | no) record "$id" declined; echo "   declined" ;;
-            *) echo "   skipped" ;;
+                if "$SH" "$f" apply; then record "$id" applied; printf '   '; ok "applied"; applied=$((applied + 1))
+                else printf '   ' >&2; err "apply failed; not recorded"; rc=1; failed=$((failed + 1)); fi ;;
+            n | N | no) record "$id" declined; printf '   %s– declined, will not ask again%s\n' "$C_DIM" "$C_RESET"
+                declined=$((declined + 1)) ;;
+            *) printf '   %s→ skipped, will ask again next time%s\n' "$C_YELLOW" "$C_RESET"; skipped=$((skipped + 1)) ;;
         esac
     done
+    echo
+    printf '%sDone:%s %s%d applied%s · %d declined · %s%d skipped%s' "$C_BOLD" "$C_RESET" \
+        "$C_GREEN" "$applied" "$C_RESET" "$declined" "$C_YELLOW" "$skipped" "$C_RESET"
+    if [ "$failed" -gt 0 ]; then printf ' · %s%d failed%s' "$C_RED" "$failed" "$C_RESET"; fi
+    echo
     return $rc
 }
 
 cmd_validate() {
     local f id k v t problems=0
-    bad() { echo "invalid: $id: $*" >&2; problems=1; }
+    bad() { printf '%sinvalid:%s %s: %s\n' "$C_RED" "$C_RESET" "$id" "$*" >&2; problems=1; }
     while IFS= read -r f; do
         id=$(id_of "$f")
         for k in description os commit refs added expires; do
@@ -187,7 +216,7 @@ cmd_expired() {
     local f found=0
     while IFS= read -r f; do
         if expired "$f"; then
-            echo "expired: $(id_of "$f") ($(meta "$f" expires)); delete it from migrations/"
+            printf '%sexpired:%s %s (%s); delete it from migrations/\n' "$C_YELLOW" "$C_RESET" "$(id_of "$f")" "$(meta "$f" expires)"
             found=1
         fi
     done < <(migrations)
@@ -200,6 +229,6 @@ case "${1:-list}" in
     count) cmd_count ;;
     validate) cmd_validate ;;
     expired) cmd_expired ;;
-    -h | --help) sed -n '2,29p' "$0" ;;
+    -h | --help) sed -n '2,30p' "$0" ;;
     *) echo "usage: $0 [list|run|count|validate|expired]" >&2; exit 2 ;;
 esac
