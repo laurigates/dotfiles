@@ -11,9 +11,6 @@
     "huggingface-hub",
     "jinjanator",
     "mlx-lm",
-    # Installed globally so MCP configs can invoke the bare `palaver-mcp-server`
-    # command instead of re-resolving it via uvx on every launch.
-    "palaver-mcp-server",
     "pdm",
     "pre-commit",
     "ranger-fm",
