@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795950047391,
+  "lastUpdate": 1796030634781,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7435,6 +7435,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.011030238600000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "ccb91163c32522993f5f6920c4f36ad2f60232b6",
+          "message": "feat(scripts): add migration uninstalling the global palaver-mcp-server\n\nThe previous commit drops it from the uv tool list, but the install loop only adds tools, so machines that had it keep it until removed.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JkCD9AVAQeZVWZkzoLVz8M",
+          "timestamp": "2026-11-30T11:23:11+02:00",
+          "tree_id": "d5ba01c39c0e6ae9c4d96cb78f7ba06b24c327b2",
+          "url": "https://github.com/laurigates/dotfiles/commit/ccb91163c32522993f5f6920c4f36ad2f60232b6"
+        },
+        "date": 1796030634318,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.09871549533333335,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0013762226,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.001128497,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0098694894,
             "unit": "s"
           }
         ]
