@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796030634781,
+  "lastUpdate": 1796033630498,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7479,6 +7479,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0098694894,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8a7584d7e3cd4419ca896c33b233e85f3bc303a1",
+          "message": "feat(scripts): colour and align migration runner output (#676)\n\n`just migrations` / `just migrate` now render each pending migration as\na block a reader can scan:\n\n```\n▸ 2026-11-30-remove-old-thing [1/2]            (bold cyan)\n   Demo migration 2026-11-30-remove-old-thing\n   found    ~/.config/old-thing                 (yellow label)\n   commit   https://github.com/…/commit/0123456789ab\n   ref      https://github.com/…/issues/1\n   expires  2027-05-30                          (dimmed labels)\n   Apply? y yes  n no, never ask again  s skip for now ›\n   ✓ applied\n\nDone: 1 applied · 0 declined · 1 skipped\n```\n\n`lib.sh` gains `ok` / `err` helpers (green ✓, red ✗ on stderr) used by\n`remove_paths`, `rmdir_if_empty` and `mise_tool_installed`; `invalid:`\nand `expired:` prefixes are coloured too.\n\nColour is on only when stdout is a terminal. `NO_COLOR` turns it off and\n`FORCE_COLOR` forces it on, so piped output (the tests, the `chezmoi\napply` nudge) stays plain. Three new tests pin that switch. Mutating the\ncondition to always-off fails the `FORCE_COLOR` test; always-on fails\nthe piped and `NO_COLOR` tests.\n\n`./tests/test-migrations.sh` passes (59 assertions); shellcheck is clean\non `migrations/*.sh`.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01JkCD9AVAQeZVWZkzoLVz8M\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-30T12:13:08+02:00",
+          "tree_id": "e6fe38b2f26eb66d51c21784f50f7bb3f3e79664",
+          "url": "https://github.com/laurigates/dotfiles/commit/8a7584d7e3cd4419ca896c33b233e85f3bc303a1"
+        },
+        "date": 1796033630140,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.11021459266666667,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0013195796,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0011163152000000002,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.00927358,
             "unit": "s"
           }
         ]
