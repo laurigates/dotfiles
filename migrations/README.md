@@ -11,6 +11,10 @@ just migrations   # list what is pending on this machine (read-only)
 just migrate      # describe each pending one and prompt y/n/s
 ```
 
+Output is coloured on a terminal and plain when piped; `NO_COLOR=1` turns
+colour off, `FORCE_COLOR=1` forces it on. Migrations print results with
+`ok` / `err` from `lib.sh` so theirs match.
+
 `chezmoi apply` prints one line when something is pending
 (`run_after_90-pending-migrations.sh.tmpl`).
 
