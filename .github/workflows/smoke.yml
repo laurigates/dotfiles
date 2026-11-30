@@ -90,6 +90,12 @@ jobs:
         # A plain-named source-root file not in .chezmoiignore lands in $HOME.
         run: tests/test-chezmoi-root-meta.sh
 
+      - name: Check per-machine migrations
+        # Metadata on every migrations/*.sh, the expiry tripwire (an expired
+        # migration fails until it is deleted), runner y/n/s behaviour, and
+        # each migration's check/apply cycle against stubbed uv/mise/launchctl.
+        run: tests/test-migrations.sh
+
       - name: Check Claude skills and settings (#513)
         # SKILL.md frontmatter (name, description, model) and the
         # ~/.claude/settings.json modify_ script's JSON, plus planted-bad controls.
@@ -319,3 +325,8 @@ jobs:
         # fails unless the suite above notices. It runs that suite once per
         # mutation, which is why `mise run test` leaves it out.
         run: python3 tests/test-gh-wrappers-teeth.py --zsh /bin/zsh
+
+      - name: Check per-machine migrations under macOS /bin/bash (3.2)
+        # The runner and every migration run under the system bash, which a
+        # Mac without Homebrew bash first on PATH uses for `just migrate`.
+        run: MIGRATIONS_BASH=/bin/bash /bin/bash tests/test-migrations.sh

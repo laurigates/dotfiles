@@ -42,6 +42,9 @@ macos-settings.toml
 nixos/
 docs/
 tests/
+# Per-machine migrations run from the checkout by `just migrate`; nothing reads
+# ~/migrations.
+migrations/
 # ~/tmp is a scratch dir, not dotfiles state — chezmoi shouldn't manage it or the
 # one-off notes previously committed under tmp/.
 tmp/
