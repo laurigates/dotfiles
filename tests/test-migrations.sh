@@ -270,6 +270,12 @@ cycle "$id"
 check "$id: palaver-mcp-server stays installed" '[ "$(cat "$STUB_DB/uv")" = "palaver-mcp-server v10.0.0" ]'
 : >"$STUB_DB/uv"
 
+id=2026-11-30-uninstall-palaver-mcp-server
+printf 'palaver-mcp-server v13.0.0\nruff v0.14.0\n' >"$STUB_DB/uv"
+cycle "$id"
+check "$id: other uv tools stay installed" '[ "$(cat "$STUB_DB/uv")" = "ruff v0.14.0" ]'
+: >"$STUB_DB/uv"
+
 id=2026-09-04-uninstall-vectorcode
 echo "vectorcode v0.7.20" >"$STUB_DB/uv"; echo "pipx:vectorcode" >"$STUB_DB/mise"
 cycle "$id"
