@@ -54,6 +54,9 @@ REAL_PATH="$PATH"
 export HOME="$fx/home"
 export MIGRATIONS_STATE="$fx/state.tsv"
 export STUB_DB="$fx/db"
+# The colour tests set these per case; an ambient value (tmux exports
+# FORCE_COLOR=3, dot_tmux.conf) would otherwise decide them.
+unset FORCE_COLOR NO_COLOR
 mkdir -p "$HOME" "$STUB_DB" "$fx/bin"
 
 # ── Stubs ──────────────────────────────────────────────────────────────────────
