@@ -44,8 +44,10 @@
 #
 # attribution blanks the Co-Authored-By trailer, the PR footer and the
 # Claude-Session link, so commits and PRs read as the author's own work.
-# `attribution` is an object; `"attribution": false` fails schema validation
-# (code.claude.com/docs/en/settings#attribution-settings).
+# `"attribution": false` does the same from v2.1.281, but earlier versions
+# reject it and skip this whole settings file, and the SchemaStore schema in
+# "$schema" does not accept it yet; the object form works on every version
+# (code.claude.com/docs/en/settings-reference#attribution).
 set -euo pipefail
 
 current="$(cat)"
