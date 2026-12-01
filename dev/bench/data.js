@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796072940569,
+  "lastUpdate": 1796122313444,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7567,6 +7567,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.009052638400000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "f768650e97a805e189e5e59618cd2de864ade0f2",
+          "message": "docs(claude): correct the attribution false caveat\n\nattribution: false is valid from Claude Code v2.1.281; the object form stays because earlier versions skip the whole settings file on it and the SchemaStore schema rejects it.",
+          "timestamp": "2026-12-01T12:51:04+02:00",
+          "tree_id": "efbca9081ee1376a3fd5d901c9b157b093d3b1ef",
+          "url": "https://github.com/laurigates/dotfiles/commit/f768650e97a805e189e5e59618cd2de864ade0f2"
+        },
+        "date": 1796122312938,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.09087969033333333,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0009520176000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.000824975,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.006605680800000001,
             "unit": "s"
           }
         ]
