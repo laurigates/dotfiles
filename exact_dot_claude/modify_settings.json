@@ -41,6 +41,11 @@
 # ~/repos/CLAUDE.md sits above every repo. Claude Code honours this key only in
 # user or managed settings, not in project settings
 # (code.claude.com/docs/en/memory#choose-which-instruction-files-load).
+#
+# attribution blanks the Co-Authored-By trailer, the PR footer and the
+# Claude-Session link, so commits and PRs read as the author's own work.
+# `attribution` is an object; `"attribution": false` fails schema validation
+# (code.claude.com/docs/en/settings#attribution-settings).
 set -euo pipefail
 
 current="$(cat)"
@@ -354,6 +359,11 @@ read -r -d '' overlay <<'OVERLAY' || true
     "cc-plugin-agents-md@builtin": {
       "options": { "instructionFiles": "claude-md-and-agents-md" }
     }
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   },
   "alwaysThinkingEnabled": true,
   "promptSuggestionEnabled": false,
