@@ -14,6 +14,7 @@
 #      content, HEAD stays unborn
 #   5. moving that file away lets the next run finish the checkout
 #   6. a repos dir inside another git repo is still set up as its own repo
+#   7. a reachable remote without a main branch is treated as unreachable
 
 set -euo pipefail
 
@@ -124,6 +125,18 @@ if [ "$rc" -eq 0 ] && [ "$top" = "$(cd "$repos" && pwd -P)" ]; then
     log_pass "own repo at $repos"
 else
     log_fail "rc=$rc toplevel=$top output: $out"
+fi
+
+log_test "7. reachable remote without a main branch"
+g clone -q --bare "$seed" "$scratch/trunk.git"
+g -C "$scratch/trunk.git" branch -q -m main trunk
+repos="$scratch/case7/repos"
+mkdir -p "$repos"
+run_bootstrap "$repos" "file://$scratch/trunk.git"
+if [ "$rc" -eq 0 ] && [ ! -e "$repos/.git" ] && [ "$(printf '%s\n' "$out" | wc -l)" -eq 1 ]; then
+    log_pass "exit 0, one line, no .git: $out"
+else
+    log_fail "rc=$rc, .git present=$([ -e "$repos/.git" ] && echo yes || echo no), output: $out"
 fi
 
 echo

@@ -41,7 +41,7 @@ if [ -d "$dir/.git" ] && git -C "$dir" rev-parse -q --verify HEAD >/dev/null 2>&
     exit 0
 fi
 
-if ! GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code "$url" HEAD >/dev/null 2>&1; then
+if ! GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code "$url" refs/heads/main >/dev/null 2>&1; then
     note "cannot reach $url yet (run 'gh auth login'); the next chezmoi apply retries"
     exit 0
 fi
@@ -56,7 +56,12 @@ else
     git -C "$dir" remote add origin "$url"
 fi
 
-GIT_TERMINAL_PROMPT=0 git -C "$dir" fetch -q origin main
+# The probe passed, but the fetch can still fail (network drop); the unborn HEAD
+# it leaves is what the next apply resumes from, so this retries like the probe.
+if ! GIT_TERMINAL_PROMPT=0 git -C "$dir" fetch -q origin main; then
+    note "fetching main from $url failed; the next chezmoi apply retries"
+    exit 0
+fi
 
 if ! git -C "$dir" checkout -q -B main --track origin/main; then
     note "checkout stopped: move the files listed above out of $dir, then run chezmoi apply again"
