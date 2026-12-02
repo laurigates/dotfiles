@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796189750612,
+  "lastUpdate": 1796245165808,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7655,6 +7655,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.012371106000000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0eec4d5236880dcb00b5cdbc96b27dbb592522a4",
+          "message": "docs(rules): note fnox-mcp-header does not add a Bearer prefix (#681)\n\nAdds one sentence to the MCP bullet in\n`exact_dot_claude/exact_rules/security.md`. `fnox-mcp-header` sends the\nstored value unchanged. For a token stored without its prefix that has\nto go out as `Authorization: Bearer …`, use the inline helper `fnox get\nNAME | jq -Rc '{Authorization: (\"Bearer \" + .)}'`. Without it,\nGlitchTip's MCP server would have received the bare token. That came up\nin laurigates/mcu-tinkering-lab#1365, which uses this helper; the server\nconnected after a restart.",
+          "timestamp": "2026-12-02T20:58:24Z",
+          "tree_id": "6b7a5e229003e46f187ce771b7d53afba9b5910d",
+          "url": "https://github.com/laurigates/dotfiles/commit/0eec4d5236880dcb00b5cdbc96b27dbb592522a4"
+        },
+        "date": 1796245165457,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.139951014,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0016505292,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0013953048,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.011423791999999999,
             "unit": "s"
           }
         ]
