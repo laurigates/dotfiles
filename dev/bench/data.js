@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796122313444,
+  "lastUpdate": 1796189750612,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7611,6 +7611,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.006605680800000001,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ae9580730bf8fde44061ed23e77f481163aa4337",
+          "message": "feat(chezmoi): check ~/repos out as repos-claude-config on apply (#680)\n\n## What\n\n`run_after_20-repos-claude-config.sh` turns `~/repos` into a checkout of\n`laurigates/repos-claude-config` during `chezmoi apply`. It runs `git\ninit`, adds the remote, fetches, and checks out `main` in place. That\nrepo's default-deny `.gitignore` keeps the project checkouts already\nunder `~/repos` untracked.\n\n- **Every apply, cheap when done:** it returns at once once `~/repos`\nhas a checked-out `HEAD`. A machine without access yet is retried on the\nnext apply instead of being recorded as done, as a `run_once_` script\nwould be.\n- **HTTPS with `gh` as the credential helper**, the same as `chezmoi\ninit laurigates` and `gh config get git_protocol` use.\n`GIT_TERMINAL_PROMPT=0` makes a machine with no credentials print one\nline and exit 0 instead of waiting at a password prompt.\n- **Never overwrites:** `git checkout` refuses to overwrite an untracked\nfile at a tracked path. The script then exits 1, and the next apply\nresumes from the unborn `HEAD`.\n\n## Why\n\nA new workstation already got `~/repos/CLAUDE.md` and the `~/repos` git\nidentity from chezmoi, but the checkout itself was a manual step. A\nplain clone, or a `.chezmoiexternal` `git-repo` entry, can't do it:\n`~/repos` already exists by then, because chezmoi renders `CLAUDE.md`\ninto it.\n\nThe cloud environment applies with `--exclude=scripts`, so this never\nruns there.\n\n## Pairs with\n\nlaurigates/repos-claude-config#214 adds `just bootstrap` / `just doctor`\n/ `just workstation` for the per-machine steps after the checkout.\n\n## Verification\n\n- `tests/test-repos-claude-config-bootstrap.sh` (registered as `mise run\ntest:repos-bootstrap` and in `test`): 6/6 pass against a local bare\nremote. Cases: unreachable remote, in-place checkout beside a project\nrepo, silent second run, colliding file kept, resume after moving it,\nrepos dir nested in another repo. Adding `-f` to the checkout in a copy\nof the script fails the collision case.\n- Against the live, already set-up `~/repos`: silent, exit 0.\n- `tests/test-mise-tasks.sh`: 47 passed. shellcheck 0.11.0: clean.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01JkCD9AqhviBwGr8JwKhpGY\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-02T07:35:06+02:00",
+          "tree_id": "fdd21f211b5c6a166af48428edb058222b888c85",
+          "url": "https://github.com/laurigates/dotfiles/commit/ae9580730bf8fde44061ed23e77f481163aa4337"
+        },
+        "date": 1796189750291,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.11272652033333334,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012853753999999998,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0011005316,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.012371106000000002,
             "unit": "s"
           }
         ]
