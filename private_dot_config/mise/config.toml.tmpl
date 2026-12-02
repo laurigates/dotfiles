@@ -142,6 +142,10 @@ fnox = "latest"                               # secrets from the OS keychain per
 # ketch — stateless web search/scrape CLI for agents (https://github.com/1broseidon/ketch).
 # Pinned like the agent CLIs below; backend is set to the local SearXNG in [env].
 "github:1broseidon/ketch" = "0.19.0"
+# codexbar — AI subscription quota collector behind ~/.local/bin/ai-quota (MIT,
+# https://github.com/steipete/CodexBar). The regex picks the CLI tarballs
+# (CodexBarCLI-v<tag>-{macos,linux}-<arch>.tar.gz) over the macOS app archive.
+"github:steipete/CodexBar" = { version = "latest", matching_regex = "^CodexBarCLI-" }
 {{- if eq .chezmoi.os "darwin" }}
 "npm:pyright" = "latest"
 "npm:typescript-language-server" = "latest"

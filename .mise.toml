@@ -67,7 +67,7 @@ fi
 # ----------------------------------------------------------------------------
 [tasks.test]
 description = "Run all tests (linting + setup verification + plugin refs + context budget + container testing)"
-depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:organize-stars", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:downloads-tidy", "test:migrations", "docker"]
+depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:organize-stars", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
 
 [tasks."test:setup"]
 description = "Test initial setup script handles missing commands gracefully (Issue #128)"
@@ -184,6 +184,10 @@ run = "tests/test-telegram-check.sh"
 [tasks."test:fnox-mcp-header"]
 description = "Regression test: fnox-mcp-header prints one JSON header from a fnox secret and fails cleanly when it cannot resolve (ADR-0026)"
 run = "tests/test-fnox-mcp-header.sh"
+
+[tasks."test:ai-quota"]
+description = "Regression test: ai-quota normalizes CodexBar usage JSON and the Suno snapshot into one row per window, injects OPENCODE_API_KEY from fnox for opencodego only, and keeps other providers when one fails"
+run = "tests/test-ai-quota.sh"
 
 [tasks."test:telegram-send-file"]
 description = "Regression test: telegram-send-file picks sendPhoto/sendVideo/sendDocument by file type, refuses oversize files before any upload, and never prints the token (#519)"
