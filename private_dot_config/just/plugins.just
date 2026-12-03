@@ -376,11 +376,21 @@ plugins-reconcile-keys repo:
     if [ "$n" -lt "$floor" ]; then echo "{{GREEN}}Deliberate subset ($n < $floor) — untouched: $repo{{NORMAL}}"; exit 0; fi
     live="$(curl -fsS "{{marketplace_url}}" | jq -c '[.plugins[].name]')" || live=""
     if [ -z "$live" ] || [ "$live" = "[]" ]; then echo "{{YELLOW}}Marketplace fetch failed — refusing to reconcile (would look like every plugin was removed){{NORMAL}}"; exit 1; fi
+    # Key ORDER is preserved: the repo's kept keys stay where they are, and each
+    # added key goes before the first kept key that sorts after it (so a sorted
+    # object stays sorted). Writing canonical's order instead re-ordered the
+    # whole block, hid the one real change in the diff, and conflicted with the
+    # config-reconcile bot's PRs on the same file (claude-plugins#3758).
     new="$(jq --arg m "$mp" --argjson live "$live" --slurpfile c "$canonical" '
         ($live | map(. + "@" + $m))                                             as $liveKeys
       | (($c[0].enabledPlugins // {}) | with_entries(select((.key | endswith("@"+$m)) and (.key | IN($liveKeys[]))))) as $Canon
-      | ((.enabledPlugins   // {}) | with_entries(select((.key | endswith("@"+$m) | not) or (.key | IN($liveKeys[]))))) as $Kept
-      | .enabledPlugins = ($Canon + $Kept)
+      | ((.enabledPlugins   // {}) | to_entries | map(select((.key | endswith("@"+$m) | not) or (.key | IN($liveKeys[]))))) as $Kept
+      | ($Kept | map(.key))                                                     as $keptKeys
+      | ($Canon | to_entries | map(select(.key | IN($keptKeys[]) | not)) | sort_by(.key)) as $Added
+      | .enabledPlugins = (reduce $Added[] as $e ($Kept;
+            (map(.key > $e.key) | index(true)) as $i
+            | if $i == null then . + [$e] else .[:$i] + [$e] + .[$i:] end)
+          | from_entries)
     ' "$s" 2>/dev/null)"
     if [ -z "$new" ]; then echo "{{YELLOW}}jq reconcile failed: $s{{NORMAL}}"; exit 1; fi
     if [ "$(printf '%s' "$new" | jq -S .)" = "$(jq -S . "$s")" ]; then echo "{{GREEN}}Key set already canonical: $repo{{NORMAL}}"; exit 0; fi

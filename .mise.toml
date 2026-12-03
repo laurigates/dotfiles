@@ -67,7 +67,7 @@ fi
 # ----------------------------------------------------------------------------
 [tasks.test]
 description = "Run all tests (linting + setup verification + plugin refs + context budget + container testing)"
-depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:mcp-github", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
+depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:plugins-reconcile-keys", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:mcp-github", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
 
 [tasks."test:setup"]
 description = "Test initial setup script handles missing commands gracefully (Issue #128)"
@@ -180,6 +180,10 @@ run = "tests/test-renovate-triage-archived.sh"
 [tasks."test:renovate-triage-buckets"]
 description = "Regression test: `just renovate-triage` holds platform-chart and title-check-only PRs, and names the checks behind SAFE (#532)"
 run = "tests/test-renovate-triage-buckets.sh"
+
+[tasks."test:plugins-reconcile-keys"]
+description = "Regression test: `just plugins-reconcile-keys` keeps the repo's enabledPlugins key order and inserts added keys in place (claude-plugins#3758)"
+run = "tests/test-plugins-reconcile-keys.sh"
 
 [tasks."test:telegram-check"]
 description = "Regression test: telegram-check reports the bot and chat, never prints the token, and passes the secret-protection hook (#518)"
