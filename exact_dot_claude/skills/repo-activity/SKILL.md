@@ -98,4 +98,5 @@ When invoking this skill, the user may specify:
 
 For cross-referencing active repos against Podio Kanban tickets (FVH org
 work), chain into the `podio-ticket-updates` skill — it owns the ticket
-matching workflow.
+matching workflow. It is FVH-scoped (`~/repos/ForumViriumHelsinki/.claude/skills/`,
+from repos-claude-config), so it is listed only in sessions under that directory.
