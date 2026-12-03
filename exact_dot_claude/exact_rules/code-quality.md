@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-02-16
+reviewed: 2026-12-03
 ---
 
 # Code Quality & Design
@@ -12,6 +12,12 @@ reviewed: 2026-02-16
 - **Convention over Configuration**: Follow established project patterns and conventions
 - **Single Responsibility / Separation of Concerns**: Each function or module has one job; keep functions small
 - **Small Interfaces**: Few parameters; a function accepts only the data it needs
+- **Layers Stay Generic**: Shared or device-independent code calls no vendor HAL, carries no `#ifdef` on CPU or model, and names no product, board or neighbouring chip; that code lives behind the platform layer (BSP, adapter, backend)
+
+## Comments
+
+- A comment says what the code does now. Uncertainty gets at most one line
+- Plans, assumptions, tuning notes and "mirrors X" asides go in the PR text or an issue, not in the code
 
 ## Prefer Functional Style
 
