@@ -15,6 +15,10 @@
 #   #3 patch bump, real CI and title check green -> SAFE, merge line, check named
 #   #4 patch bump, real CI green, title check red -> HOLD-failing, no merge line
 #   #5 patch bump, real CI green, title check running -> HOLD-pending, no merge line
+#   #6 patch bump, only a `lint` job of a `conventional-commits` workflow green
+#      -> HOLD-nochecks (pins the workflowName half of the title-check match)
+#   #7 "Configure Renovate" PR for a platform chart -> HOLD-platform, no merge
+#      line (pins HOLD-platform before the Configure-Renovate SAFE return)
 # A PR-title check does not count as CI, but a red or running one still holds
 # the PR, as it did before #532.
 # A second run passes a different `platform` regex and expects #1 and #3 to
@@ -42,7 +46,9 @@ cat >"$WORK/fx/search.json" <<'EOF'
  {"number": 2, "repository": {"nameWithOwner": "example-org/titleonly"}},
  {"number": 3, "repository": {"nameWithOwner": "example-org/app"}},
  {"number": 4, "repository": {"nameWithOwner": "example-org/titlefail"}},
- {"number": 5, "repository": {"nameWithOwner": "example-org/titlewait"}}]
+ {"number": 5, "repository": {"nameWithOwner": "example-org/titlewait"}},
+ {"number": 6, "repository": {"nameWithOwner": "example-org/wfonly"}},
+ {"number": 7, "repository": {"nameWithOwner": "example-org/onboard"}}]
 EOF
 
 STABILITY='{"__typename": "StatusContext", "context": "renovate/stability-days", "state": "SUCCESS"}'
@@ -50,6 +56,8 @@ CI_TEST='{"__typename": "CheckRun", "name": "unit-tests", "workflowName": "CI", 
 TITLE_CHECK='{"__typename": "CheckRun", "name": "Fix PR title", "workflowName": "conventional-commits", "status": "COMPLETED", "conclusion": "SUCCESS"}'
 TITLE_FAIL='{"__typename": "CheckRun", "name": "Fix PR title", "workflowName": "conventional-commits", "status": "COMPLETED", "conclusion": "FAILURE"}'
 TITLE_WAIT='{"__typename": "CheckRun", "name": "Fix PR title", "workflowName": "conventional-commits", "status": "IN_PROGRESS", "conclusion": ""}'
+# A title workflow whose job name says nothing about titles.
+TITLE_WF_JOB='{"__typename": "CheckRun", "name": "lint", "workflowName": "conventional-commits", "status": "COMPLETED", "conclusion": "SUCCESS"}'
 
 # pr <number> <title> <table row> <checks json array>
 pr() {
@@ -72,7 +80,15 @@ pr 4 "chore(deps): update dependency numpy to v2.3.5" \
     'numpy | patch | `2.3.4` -> `2.3.5`' "[$STABILITY, $CI_TEST, $TITLE_FAIL]"
 pr 5 "chore(deps): update dependency scipy to v1.16.4" \
     'scipy | patch | `1.16.3` -> `1.16.4`' "[$STABILITY, $CI_TEST, $TITLE_WAIT]"
+pr 6 "chore(deps): update dependency pyyaml to v6.0.3" \
+    'pyyaml | patch | `6.0.2` -> `6.0.3`' "[$STABILITY, $TITLE_WF_JOB]"
 }
+# An onboarding PR has no update table.
+cat >"$WORK/fx/pr-7.json" <<EOF
+{"number": 7, "title": "chore: Configure Renovate for the argo-cd chart", "isDraft": false,
+ "mergeStateStatus": "CLEAN", "mergeable": "MERGEABLE",
+ "body": "Welcome to Renovate! This is an onboarding PR.", "statusCheckRollup": [$STABILITY]}
+EOF
 
 # --- Stub gh ---------------------------------------------------------------
 # Logs one line of arguments per call. `search prs` returns the five PRs,
@@ -104,11 +120,11 @@ triage() {
         printf '  %s\n' "${OUT//$'\n'/$'\n'  }"
         return 1
     fi
-    # Five `pr view` calls in the log show the stub answered, not a real gh.
+    # Seven `pr view` calls in the log show the stub answered, not a real gh.
     local views
-    views=$(grep -cE '^pr view [1-5] ' "$log")
-    if [ "$views" -ne 5 ]; then
-        echo "FAIL: expected 5 \`gh pr view\` calls through the stub, logged $views"
+    views=$(grep -cE '^pr view [1-7] ' "$log")
+    if [ "$views" -ne 7 ]; then
+        echo "FAIL: expected 7 \`gh pr view\` calls through the stub, logged $views"
         return 1
     fi
 }
@@ -146,6 +162,20 @@ if triage; then
     lacks "failing PR-title check gets no merge line" "gh pr merge 4 -R example-org/titlefail"
     has "running PR-title check is HOLD-pending" "== HOLD-pending: example-org/titlewait(1)"
     lacks "running PR-title check gets no merge line" "gh pr merge 5 -R example-org/titlewait"
+    line=$(grep -E '^== HOLD-nochecks: ' <<<"$OUT")
+    if grep -qF "example-org/wfonly(1)" <<<"$line"; then
+        echo "PASS: a lint job of a title-check workflow is not CI (HOLD-nochecks)"
+    else
+        echo "FAIL: example-org/wfonly#6 is not in HOLD-nochecks: ${line:-<no line>}"; fail=1
+    fi
+    lacks "title-workflow lint job gets no merge line" "gh pr merge 6 -R example-org/wfonly"
+    line=$(grep -E '^== HOLD-platform: ' <<<"$OUT")
+    if grep -qF "example-org/onboard(1)" <<<"$line"; then
+        echo "PASS: a Configure Renovate PR for a platform chart is HOLD-platform"
+    else
+        echo "FAIL: example-org/onboard#7 is not in HOLD-platform: ${line:-<no line>}"; fail=1
+    fi
+    lacks "platform onboarding PR gets no merge line" "gh pr merge 7 -R example-org/onboard"
 else
     fail=1
 fi
