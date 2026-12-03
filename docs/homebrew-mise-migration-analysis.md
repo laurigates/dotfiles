@@ -6,7 +6,10 @@ This document analyzes package duplication between Homebrew and the new mise con
 > split out of `.chezmoidata.toml` into the `.chezmoidata/` directory —
 > `uv_tools` now lives in `.chezmoidata/uv_tools.toml` and packages in
 > `.chezmoidata/packages.toml`. References to a `uv_tools` section "in
-> `.chezmoidata.toml`" below reflect the layout at the time of writing.
+> `.chezmoidata.toml`" below reflect the layout at the time of writing. The
+> `Brewfile` and `brew bundle` steps below are from the same period: the
+> Brewfile was replaced by chezmoi scripts reading `.chezmoidata/packages.toml`
+> (`428626e`, 2025-09-16).
 
 ## 📊 Duplicate Analysis
 

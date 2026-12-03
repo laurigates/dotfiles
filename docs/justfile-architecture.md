@@ -107,14 +107,12 @@ flowchart LR
     subgraph cp["laurigates/claude-plugins (provider)"]
         mkt["marketplace.json<br/>44 plugins"]
         skill["/configure-claude-plugins<br/>skill"]
-        rules1["shared .claude/rules/<br/>(conventional-commits,<br/>parallel-safe-queries, …)"]
     end
 
     subgraph df["laurigates/dotfiles (consumer)"]
         pj["plugins.just<br/>plugins-install / -enable / -audit"]
         cj["claude.just<br/>mcp-* / claude-setup"]
         pins["~/.claude/settings.json<br/>enabledPlugins (canonical pins)"]
-        rules2["shared .claude/rules/<br/>(mirrored conventions)"]
     end
 
     mkt -->|"curl marketplace.json"| pj
@@ -122,19 +120,17 @@ flowchart LR
     skill -->|"plugins-setup-repo → claude -p /configure-claude-plugins"| pj
     pins -->|"plugins-audit / sync-repo (drift-check ~/repos)"| pj
     cj -->|"claude mcp add-json -s project"| proj[".mcp.json in target repo"]
-    rules1 -.->|conventions mirrored| rules2
 
     classDef prov fill:#f3e8ff,stroke:#a855f7;
     classDef cons fill:#ffedd5,stroke:#f97316;
-    class mkt,skill,rules1 prov;
-    class pj,cj,pins,rules2 cons;
+    class mkt,skill prov;
+    class pj,cj,pins cons;
 ```
 
 | Direction | Mechanism | Recipe / artifact |
 |-----------|-----------|-------------------|
 | provider → consumer | Marketplace fetch | `plugins-install` curls `claude-plugins` `marketplace.json` |
 | provider → consumer | Repo configuration skill | `plugins-setup-repo` runs `claude -p "/configure-claude-plugins --fix"` |
-| provider → consumer | Shared conventions | `.claude/rules/` (conventional-commits, parallel-safe-queries, gh-json-fields, bash-tool-replacements) exist in **both** repos |
 | consumer → provider | Dogfooding & drift audit | `plugins-audit` / `plugins-sync-repo` compare committed pins against the canonical `~/.claude/settings.json` |
 | consumer → provider | Authoring conventions | justfile style is governed by `tools-plugin:justfile-expert` + `configure-plugin:configure-justfile` in claude-plugins |
 

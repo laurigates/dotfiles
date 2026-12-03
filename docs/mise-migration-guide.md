@@ -2,6 +2,13 @@
 
 This guide helps you migrate from the current Homebrew + uv + Makefile setup to a mise-based unified tooling configuration.
 
+> **Note (point-in-time guide):** the Makefile it refers to was replaced by the
+> `justfile` on 2025-12-16 (#156, [ADR-0012](adrs/0012-justfile-command-runner.md)).
+> The repo tasks (`apply`, `diff`, `status`, `lint`, `test`, …) live in the
+> repo-root `.mise.toml`, not in the global
+> `private_dot_config/mise/config.toml.tmpl`; run `just --list` for the
+> recipes. The `make` commands below describe the setup at the time of writing.
+
 ## 📋 What Was Created
 
 ### 1. **`private_dot_config/mise/config.toml.tmpl`**
@@ -12,7 +19,7 @@ A comprehensive mise configuration that includes:
 - **Python Tools**: All 18 tools from `.chezmoidata.toml` via `pipx:` backend (automatically uses uvx!)
 - **CLI Tools**: Kubernetes, Terraform, search tools via `aqua:` backend (security-focused)
 - **Environment Variables**: Editor settings, XDG directories (API tokens are not loaded; see ADR-0026)
-- **Tasks**: Complete replacement for all Makefile targets
+- **Tasks**: Global tasks that do not read this repo (repo tasks moved to `.mise.toml`)
 - **Settings**: Aggressive activation, legacy version file support, telemetry disabled
 - **Hooks**: Optional security and cleanup automation (commented out)
 

@@ -24,8 +24,8 @@ On NixOS, Homebrew is not available and mise has limitations (no system package 
 
 1. **Audit NixOS compatibility**: Run chezmoi templates in NixOS environment and identify failures
 2. **Add NixOS detection**: Add `{{ if eq .chezmoi.os "linux" }}` guards for Homebrew-specific sections
-3. **Create home-manager config**: Use home-manager for user-level package management equivalent to Brewfile
-4. **Port Brewfile to home.packages**: Map Homebrew formulas to Nix package names for active profiles
+3. **Create home-manager config**: Use home-manager for user-level package management equivalent to the `.chezmoidata/packages.toml` profiles
+4. **Port the package registry to home.packages**: Map the Homebrew formulas in `.chezmoidata/packages.toml` to Nix package names for active profiles
 5. **Handle mise on NixOS**: Configure mise to work with Nix-managed system tools
 6. **CI validation**: Add NixOS container-based smoke test
 
