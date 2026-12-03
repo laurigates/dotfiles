@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# ai-quota — every AI subscription quota in one table (or one JSON array).
+#
+# Usage:
+#   ai-quota                         # table of all providers
+#   ai-quota --json                  # normalized rows as a JSON array
+#   ai-quota -p claude -p suno       # only the named providers
+#   ai-quota suno-import < usage.json  # save a Suno account-usage snapshot
+#
+# Providers: claude, antigravity, gemini, opencodego (read live through the
+# CodexBar CLI, `codexbar usage --format json`) and suno (read from a snapshot
+# file, see below).
+#
+#   claude       Claude subscription 5-hour and weekly windows (Claude Code OAuth)
+#   antigravity  Personal Google AI Pro, through the local agy/Antigravity probe
+#   gemini       Gemini CLI / Code Assist quota of the account in ~/.gemini
+#                (the FVH Workspace account; consumer accounts lost CLI OAuth)
+#   opencodego   OpenCode Go rolling/weekly/monthly; needs OPENCODE_API_KEY,
+#                read from fnox when not exported
+#   suno         Suno has no local API this script can call. A Claude session
+#                with the Suno MCP pipes `account-usage` output into
+#                `ai-quota suno-import`; the table shows the snapshot's age.
+#
+# Each row: {provider, window, used_percent, resets_at, note, error}.
+#
+# Exit codes:
+#   0 — every selected provider answered
+#   1 — at least one provider failed (its row carries the error)
+#   2 — usage error, or codexbar/jq missing
+
+set -euo pipefail
+
+ALL_PROVIDERS=(claude antigravity gemini opencodego suno)
+CACHE_DIR="${AI_QUOTA_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/ai-quota}"
+SUNO_SNAPSHOT="$CACHE_DIR/suno.json"
+CODEXBAR="${AI_QUOTA_CODEXBAR:-codexbar}"
+
+die() { printf 'ai-quota: %s\n' "$1" >&2; exit 2; }
+
+command -v jq >/dev/null || die "jq not found"
+
+# suno-import: store stdin (the Suno MCP account-usage JSON) with a timestamp.
+if [[ "${1:-}" == "suno-import" ]]; then
+  input="$(cat)"
+  jq -e '.suno_account.monthly_limit' <<<"$input" >/dev/null 2>&1 \
+    || die "suno-import: stdin is not Suno account-usage JSON (no .suno_account.monthly_limit)"
+  mkdir -p "$CACHE_DIR"
+  jq --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '. + {fetched_at: $at}' <<<"$input" >"$SUNO_SNAPSHOT"
+  printf 'ai-quota: saved %s\n' "$SUNO_SNAPSHOT"
+  exit 0
+fi
+
+json=false
+providers=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --json) json=true; shift ;;
+    -p|--provider) [[ $# -ge 2 ]] || die "$1 needs a value"; providers+=("$2"); shift 2 ;;
+    -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) die "unknown argument: $1" ;;
+  esac
+done
+[[ ${#providers[@]} -gt 0 ]] || providers=("${ALL_PROVIDERS[@]}")
+for p in "${providers[@]}"; do
+  [[ " ${ALL_PROVIDERS[*]} " == *" $p "* ]] || die "unknown provider: $p (known: ${ALL_PROVIDERS[*]})"
+done
+
+# error_row <provider> <message>
+error_row() {
+  jq -nc --arg p "$1" --arg e "$2" \
+    '{provider: $p, window: null, used_percent: null, resets_at: null, note: null, error: $e}'
+}
+
+# Normalize one codexbar usage payload (object or one-element array) to rows.
+# Window names come from windowMinutes; a missing cadence falls back to the slot.
+# shellcheck disable=SC2016  # jq program; $vars are jq's, not the shell's
+NORMALIZE_CODEXBAR='
+  def window_name($slot):
+    if .windowMinutes == 300 then "5h"
+    elif .windowMinutes == 10080 then "weekly"
+    elif .windowMinutes == 1440 then "daily"
+    elif (.windowMinutes // 0) >= 40320 then "monthly"
+    elif .windowMinutes then "\(.windowMinutes)m"
+    else $slot end;
+  (if type == "array" then .[] else . end)
+  | . as $p
+  | if ($p.error // null) != null then
+      {provider: $prov, window: null, used_percent: null, resets_at: null, note: null,
+       error: ($p.error | if type == "object" then (.message // tostring) else tostring end)}
+    else
+      [ "primary", "secondary", "tertiary" ] as $slots
+      | [ $slots[] as $s | ($p.usage[$s] // empty) | select(type == "object")
+          | {provider: $prov, window: window_name($s), used_percent: .usedPercent,
+             resets_at: .resetsAt, note: ($p.usage.identity.loginMethod // null), error: null} ]
+      | if length == 0 then
+          [{provider: $prov, window: null, used_percent: null, resets_at: null, note: null,
+            error: "no usage windows in codexbar output"}]
+        else . end
+      | .[]
+    end'
+
+codexbar_rows() {
+  local provider="$1" out rc=0
+  if ! command -v "$CODEXBAR" >/dev/null; then
+    error_row "$provider" "codexbar not found (mise install, see private_dot_config/mise)"
+    return 1
+  fi
+  if [[ "$provider" == "opencodego" && -z "${OPENCODE_API_KEY:-}" ]]; then
+    # Exported value wins; otherwise the OS keychain through fnox (ADR-0026).
+    OPENCODE_API_KEY="$(fnox get OPENCODE_API_KEY 2>/dev/null || true)"
+    if [[ -z "$OPENCODE_API_KEY" ]]; then
+      error_row "$provider" "OPENCODE_API_KEY not set (fnox -c ~/.config/fnox/local.toml set OPENCODE_API_KEY)"
+      return 1
+    fi
+    export OPENCODE_API_KEY
+  fi
+  out="$("$CODEXBAR" usage --provider "$provider" --format json --json-only 2>/dev/null)" || rc=$?
+  if ! jq -e . >/dev/null 2>&1 <<<"$out"; then
+    error_row "$provider" "codexbar exited $rc without JSON output"
+    return 1
+  fi
+  jq -c --arg prov "$provider" "$NORMALIZE_CODEXBAR" <<<"$out"
+  [[ $rc -eq 0 ]] && ! jq -e '[.. | objects | select(has("error") and .error != null)] | length > 0' >/dev/null <<<"$out"
+}
+
+suno_rows() {
+  if [[ ! -s "$SUNO_SNAPSHOT" ]]; then
+    error_row suno "no snapshot; pipe Suno MCP account-usage into: ai-quota suno-import"
+    return 1
+  fi
+  jq -c '
+    .suno_account as $a
+    | {provider: "suno", window: "monthly",
+       used_percent: (if ($a.monthly_limit // 0) > 0
+                      then ($a.monthly_usage / $a.monthly_limit * 100 | round) else null end),
+       resets_at: null,
+       note: "\($a.credits_remaining) credits left, snapshot \(.fetched_at)",
+       error: null}' "$SUNO_SNAPSHOT"
+}
+
+rows=()
+failed=0
+for p in "${providers[@]}"; do
+  if [[ "$p" == "suno" ]]; then
+    out="$(suno_rows)" || failed=1
+  else
+    out="$(codexbar_rows "$p")" || failed=1
+  fi
+  rows+=("$out")
+done
+
+all="$(printf '%s\n' "${rows[@]}" | jq -sc '.')"
+
+if $json; then
+  jq '.' <<<"$all"
+else
+  {
+    printf 'PROVIDER\tWINDOW\tUSED\tRESETS\tNOTE\n'
+    jq -r '.[] | [
+        .provider,
+        (.window // "-"),
+        (if .used_percent == null then "-" else "\(.used_percent | floor)%" end),
+        (.resets_at // "-"),
+        (if .error then "ERROR: \(.error)" else (.note // "") end)
+      ] | @tsv' <<<"$all"
+  } | awk -F'\t' '
+      # Align columns without column(1), which minimal Linux images lack.
+      { for (i = 1; i <= NF; i++) { cell[NR, i] = $i; if (length($i) > w[i]) w[i] = length($i) } n = NF }
+      END { for (r = 1; r <= NR; r++) {
+              line = ""
+              for (i = 1; i <= n; i++) line = line (i < n ? sprintf("%-" w[i] "s  ", cell[r, i]) : cell[r, i])
+              print line } }'
+fi
+
+exit "$failed"
