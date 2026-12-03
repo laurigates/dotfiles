@@ -21,13 +21,32 @@
 #      non-empty `paths:` list and close the frontmatter block; a typo here
 #      silently makes the rule load unconditionally.
 #
+# Every run prints headroom=N, and warns (without failing) once the surface
+# passes WARN_PERCENT of the budget, so the diet can happen before the gate
+# turns into a hard stop (laurigates/claude-plugins#2324).
+#
 # Pure-text checks: bash + git + awk only, no network, no marketplace.
+#
+# Usage: tests/test-claude-context-budget.sh [--self-test] [--check-dir DIR]
+#   --self-test      run the checks against planted fixtures: under the warn
+#                    line, past it, and over the budget
+#   --check-dir DIR  check DIR instead of this repo (used by --self-test)
 
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SELF_PATH="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 CHEZMOI_DIR="$(dirname "$SCRIPT_DIR")"
-cd "$CHEZMOI_DIR" || exit 1
+MODE=check
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --self-test) MODE=self ;;
+        --check-dir) CHEZMOI_DIR="$2"; shift ;;
+        -h | --help) sed -n '2,/^set -uo/p' "$SELF_PATH" | sed '$d'; exit 0 ;;
+        *) echo "unknown argument: $1" >&2; exit 2 ;;
+    esac
+    shift
+done
 
 RULES_DIR="exact_dot_claude/exact_rules"
 GLOBAL_CLAUDE_MD="exact_dot_claude/CLAUDE.md"
@@ -210,6 +229,8 @@ GLOBAL_CLAUDE_MD="exact_dot_claude/CLAUDE.md"
 TOTAL_BUDGET_BYTES=74653
 # Largest unconditional rule at introduction: 8,758 bytes.
 PER_FILE_CAP_BYTES=10000
+# Above this share of TOTAL_BUDGET_BYTES the run passes with a WARN line.
+WARN_PERCENT=95
 
 # --- Repo-specific markers ------------------------------------------------
 # Content matching these belongs in the repo-scoped .claude/rules/, not in
@@ -228,7 +249,7 @@ MARKER_ALLOWLIST=(
     zsh-pattern-expansion-extended-glob.md  # names dot_zshrc.tmpl as one scope example
 )
 
-RED='\033[0;31m'; GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
+RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[0;33m'; BLUE='\033[0;34m'; NC='\033[0m'
 pass_count=0; fail_count=0
 log_test() { echo -e "${BLUE}TEST:${NC} $*"; }
 log_pass() { echo -e "${GREEN}✓ PASS:${NC} $*"; ((pass_count++)); }
@@ -262,18 +283,33 @@ check_total_budget() {
     claude_md_sz=$(wc -c < "$GLOBAL_CLAUDE_MD")
     total=$((total + claude_md_sz))
     echo "  unconditional_rule_bytes+claude_md=${total} path_scoped_bytes=${scoped} budget=${TOTAL_BUDGET_BYTES}"
+    local headroom=$((TOTAL_BUDGET_BYTES - total))
+    local warn_at=$((TOTAL_BUDGET_BYTES * WARN_PERCENT / 100))
+    echo "  headroom=${headroom} warn_at=${warn_at} (${WARN_PERCENT}%)"
     if (( total <= TOTAL_BUDGET_BYTES )); then
         log_pass "Always-loaded total ${total} <= ${TOTAL_BUDGET_BYTES}"
+        if (( total > warn_at )); then
+            echo -e "${YELLOW}⚠ WARN:${NC} always-loaded total ${total} is past ${WARN_PERCENT}% of the budget (${headroom} bytes left)."
+            echo "    Plan a context diet now, before an addition fails this gate."
+            print_remedies
+        fi
     else
         log_fail "Always-loaded total ${total} exceeds budget ${TOTAL_BUDGET_BYTES}"
-        echo "    Remedies: migrate repo-specific rules to a project .claude/rules/,"
-        echo "    add 'paths:' frontmatter to narrow-trigger rules, split content"
-        echo "    into an on-demand skill, or distill verbose rules."
-        echo "    Largest unconditional rules:"
-        for f in "$RULES_DIR"/*.md; do
-            is_path_scoped "$f" || wc -c "$f"
-        done | sort -rn | head -5 | sed 's/^/      /'
+        print_remedies
     fi
+}
+
+print_remedies() {
+    local f
+    echo "    Remedies: migrate repo-specific rules to a project .claude/rules/,"
+    echo "    add 'paths:' frontmatter to narrow-trigger rules, split content"
+    echo "    into an on-demand skill, or distill verbose rules. The"
+    echo "    agent-patterns-plugin:meta-context-diet skill audits the rules for"
+    echo "    candidates."
+    echo "    Largest unconditional rules:"
+    for f in "$RULES_DIR"/*.md; do
+        is_path_scoped "$f" || wc -c "$f"
+    done | sort -rn | head -5 | sed 's/^/      /'
 }
 
 # ----------------------------------------------------------------------------
@@ -347,6 +383,62 @@ check_frontmatter_validity() {
 }
 
 # ----------------------------------------------------------------------------
+# Self-test: plant a rules tree at a chosen share of the budget and check the
+# report. Each case runs this script with --check-dir against its fixture.
+# ----------------------------------------------------------------------------
+self_test() {
+    local work st_bad=0 st_total=0
+    work="$(mktemp -d "${TMPDIR:-/tmp}/test-context-budget.XXXXXX")"
+    trap 'rm -rf "$work"' RETURN
+
+    # case <name> <total bytes> <expected exit> <grep -E that must match> <grep -E that must not match>
+    run_case() {
+        local name="$1" bytes="$2" want_exit="$3" must="$4" mustnot="$5"
+        local dir="$work/$name" out rc
+        mkdir -p "$dir/exact_dot_claude/exact_rules"
+        printf 'x' > "$dir/exact_dot_claude/CLAUDE.md"
+        # Split across two files so neither trips PER_FILE_CAP_BYTES.
+        local n=$(( (bytes - 1) / 8 + 1 )) i
+        for i in 1 2 3 4 5 6 7 8; do
+            head -c "$n" /dev/zero | tr '\0' 'a' > "$dir/exact_dot_claude/exact_rules/r$i.md"
+        done
+        # Trim the last file so the total is exact.
+        local over=$(( 8 * n + 1 - bytes ))
+        head -c $(( n - over )) /dev/zero | tr '\0' 'a' > "$dir/exact_dot_claude/exact_rules/r8.md"
+        out="$(bash "$SELF_PATH" --check-dir "$dir" 2>&1)"; rc=$?
+        st_total=$((st_total + 1))
+        local ok=1
+        [ "$rc" -eq "$want_exit" ] || ok=0
+        grep -qE "$must" <<<"$out" || ok=0
+        if [ -n "$mustnot" ] && grep -qE "$mustnot" <<<"$out"; then ok=0; fi
+        if [ "$ok" -eq 1 ]; then
+            log_pass "self-test $name (exit $rc)"
+        else
+            log_fail "self-test $name: exit $rc (want $want_exit), must match /$must/, must not match /$mustnot/"
+            printf '      %s\n' "${out//$'\n'/$'\n'      }"
+            st_bad=$((st_bad + 1))
+        fi
+    }
+
+    local b=$TOTAL_BUDGET_BYTES warn=$((TOTAL_BUDGET_BYTES * WARN_PERCENT / 100))
+    run_case under-warn  $((b / 2))    0 "headroom=$((b - b / 2)) "          "WARN|meta-context-diet"
+    run_case past-warn   $((warn + 1)) 0 "headroom=$((b - warn - 1)) .*"     ""
+    run_case past-warn-w $((warn + 1)) 0 "WARN:.*past ${WARN_PERCENT}%"     "STATUS=FAIL"
+    run_case at-budget   "$b"          0 "headroom=0 "                       "STATUS=FAIL"
+    run_case over-budget $((b + 1))    1 "meta-context-diet"                 ""
+    run_case over-head   $((b + 1))    1 "headroom=-1 "                      ""
+
+    echo "self-test: $((st_total - st_bad))/$st_total cases behaved as expected"
+    [ "$st_bad" -eq 0 ]
+}
+
+if [ "$MODE" = self ]; then
+    echo "=== Claude global context budget: self-test ==="
+    self_test
+    exit $?
+fi
+
+cd "$CHEZMOI_DIR" || exit 1
 echo "=== Claude global context budget ==="
 check_total_budget
 check_per_file_cap

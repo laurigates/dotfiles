@@ -61,6 +61,9 @@ repos:
         language: script
         files: '^(exact_dot_claude/(exact_rules/.*\.md|CLAUDE\.md)|tests/test-claude-context-budget\.sh)$'
         pass_filenames: false
+        # Print the headroom line and the 95% WARN on passing runs too;
+        # pre-commit otherwise shows output only when a hook fails.
+        verbose: true
       # Renovate for this repo runs from the account-wide App. A workflow that
       # also runs Renovate adds a second identity that contends for the same
       # renovate/* branches (#373, #379).
