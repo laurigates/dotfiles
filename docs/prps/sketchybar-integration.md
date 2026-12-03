@@ -31,7 +31,7 @@ Sketchybar configuration is present but:
 3. **Create Sketchybar ADR**: Document the decision to use Sketchybar vs. alternatives (Raycast bar, default menu bar)
 4. **Add to README**: Document Sketchybar as optional macOS-only component
 5. **Consider yabai reintegration**: Decide whether to add yabai back or keep Sketchybar standalone
-6. **Brewfile integration**: Ensure Sketchybar is in the `gui` profile with correct dependencies
+6. **Package registry**: Ensure Sketchybar is in the `gui` profile of `.chezmoidata/packages.toml` (installed by `run_onchange_03-install-packages.sh.tmpl`) with correct dependencies
 
 ## Success Criteria
 

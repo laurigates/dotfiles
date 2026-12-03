@@ -54,7 +54,7 @@ A chezmoi-managed dotfiles repository that declaratively configures the full dev
 | FR-006 | Claude Code integration | Plugins from laurigates/claude-plugins; MCP server registry in `.chezmoidata.toml`; per-project `.mcp.json` | P1 |
 | FR-007 | Secret management | API tokens in the OS keychain via fnox, injected per command (ADR-0026); private files use `private_` prefix; gitleaks scanning | P0 |
 | FR-008 | Cross-platform templates | Chezmoi templates handle macOS/Linux differences for shell config, tool paths, platform-specific packages | P1 |
-| FR-009 | CI/CD pipeline | Smoke tests (Ubuntu/macOS), linting (shellcheck, luacheck, actionlint, stylua), secret scanning | P1 |
+| FR-009 | CI/CD pipeline | Smoke tests (Ubuntu/macOS), linting (stylua, actionlint), secret scanning (gitleaks); shellcheck and luacheck run locally via `mise run lint:shell` / `lint:lua` | P1 |
 | FR-010 | AI-assisted development | Claude Code claude.yml workflow for AI-assisted PRs/issues; auto plugin install in CI | P2 |
 | FR-011 | MCP server management | Curated MCP server registry in `.chezmoidata.toml`; per-project install via `/configure-mcp` into `.mcp.json` | P1 |
 | FR-012 | Task runner | justfile with standard recipes: apply, diff, lint, test, plugin management, tool updates | P1 |
@@ -83,7 +83,7 @@ A chezmoi-managed dotfiles repository that declaratively configures the full dev
 ### Reliability
 - Smoke test CI validates setup on Ubuntu and macOS
 - Docker-based smoke test for isolated environment testing
-- Pre-commit hooks prevent broken commits (shellcheck, luacheck, actionlint)
+- Pre-commit hooks prevent broken commits (stylua, actionlint, gitleaks)
 
 ### Compatibility
 - **Primary**: macOS (darwin/arm64) — Apple Silicon
