@@ -140,10 +140,11 @@ installer_member_re='(\.app/|\.(exe|msi|pkg|mpkg|dmg)$)'
 
 # PEM label of .pem/.key members, piped straight into grep and never printed.
 # Catches privkey.pem / server.pem, which no member-name rule recognises. The
-# `|| true` keeps unzip's SIGPIPE (grep -q exits early) from failing pipefail.
+# Process substitution, not a pipe: grep -q exits on the first match, and under
+# pipefail unzip's SIGPIPE would then fail the pipeline (SC2337).
 zip_has_private_key() {
-    { unzip -C -p "$1" '*.pem' '*.key' 2>/dev/null || true; } |
-        grep -aqE '^-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----'
+    grep -aqE '^-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----' \
+        < <(unzip -C -p "$1" '*.pem' '*.key' 2>/dev/null)
 }
 
 archive_all_extracted() {
@@ -218,7 +219,7 @@ classify() {
     if [[ "$ext" =~ ^(dmg|pkg|mpkg|msi|exe|mcpb|appimage|deb|rpm)$ ]]; then
         bucket=installer; action=trash; return
     fi
-    if [[ "$ext" == zip ]] && members "$p" | grep -iqE "$installer_member_re"; then
+    if [[ "$ext" == zip ]] && grep -iqE "$installer_member_re" < <(members "$p"); then
         bucket=installer; action=trash; return
     fi
 

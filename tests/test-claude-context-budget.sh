@@ -239,7 +239,7 @@ log_fail() { echo -e "${RED}✗ FAIL:${NC} $*"; ((fail_count++)); }
 # read by the config-drift staleness check) still loads unconditionally.
 has_frontmatter() { [[ "$(head -1 "$1")" == "---" ]]; }
 frontmatter() { awk 'NR==1 {next} /^---$/ {exit} {print}' "$1"; }
-is_path_scoped() { has_frontmatter "$1" && frontmatter "$1" | grep -q '^paths:'; }
+is_path_scoped() { has_frontmatter "$1" && grep -q '^paths:' < <(frontmatter "$1"); }
 # Keys a frontmatter block may hold without `paths:`. Anything else (a `path:`
 # typo above all) would silently make the rule unconditional, so Check D fails it.
 METADATA_KEYS='created|modified|reviewed'
@@ -331,7 +331,7 @@ check_frontmatter_validity() {
             continue
         fi
         if is_path_scoped "$f"; then
-            if ! frontmatter "$f" | grep -qE '^[[:space:]]+-[[:space:]]+"'; then
+            if ! grep -qE '^[[:space:]]+-[[:space:]]+"' < <(frontmatter "$f"); then
                 log_fail "$(basename "$f"): 'paths:' list is empty"
                 bad=1
             fi
