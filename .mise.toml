@@ -67,7 +67,7 @@ fi
 # ----------------------------------------------------------------------------
 [tasks.test]
 description = "Run all tests (linting + setup verification + plugin refs + context budget + container testing)"
-depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:organize-stars", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
+depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:organize-stars", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:mcp-github", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
 
 [tasks."test:setup"]
 description = "Test initial setup script handles missing commands gracefully (Issue #128)"
@@ -96,6 +96,10 @@ run = "tests/test-cloud-env.sh"
 [tasks."test:repos-bootstrap"]
 description = "Regression test: run_after_20-repos-claude-config.sh checks ~/repos out in place, retries when the remote is unreachable, and never overwrites a file at a tracked path"
 run = "tests/test-repos-claude-config-bootstrap.sh"
+
+[tasks."test:mcp-github"]
+description = "Regression test: .mcp.json, the mcp-github recipe and the .chezmoidata.toml registry start the GitHub MCP server with the same go run command (#651)"
+run = "tests/test-mcp-github-command.sh"
 
 [tasks."test:pi-settings"]
 description = "Regression test: ~/.pi/agent/settings.json modify_ script keeps pi-owned keys and unions packages by identity"
