@@ -501,6 +501,7 @@ _gh_poll_merge() {
       0) ;;
       2) print -r -- "  ${red}✗${rst} ${cyan}${id}${rst}: ${red}conflicting${rst} — left open"
          reply=("$base" "$method"); return 2 ;;
+      3) return 3 ;;
       *) return 1 ;;
     esac
     # Merge exactly the head CI just passed on (REPLY, from _gh_update_and_wait);
@@ -607,7 +608,8 @@ _gh_wait_mergeable() {
 #   <why>  why the update is needed, printed on the ⟳ line (the base took a
 #          merge this run, or the branch is BEHIND).
 #   → 0 + REPLY=<new head SHA> (REPLY="" if already up to date, or --no-wait)
-#     2 conflicting · 1 update failed or CI failed
+#     2 conflicting · 1 update failed or CI failed · 3 the user stopped the
+#     CI wait (_gh_wait_ci)
 #   --no-wait returns right after the update, for an auto-merge (which waits
 #   for CI itself).
 _gh_update_and_wait() {
@@ -638,22 +640,93 @@ _gh_update_and_wait() {
     print -r -- "  ${red}✗${rst} ${cyan}${id}${rst}: head did not move after update-branch — left open"; return 1
   fi
 
-  # `gh pr checks --watch` errors out at once when no check has registered yet
-  # (checks.go: "no checks reported"), so wait for the first one to appear.
-  print -r -- "    ${dim}waiting for CI on ${new[1,7]}${rst}"
-  tries=0
-  until gh pr checks "$num" "${repo_flag[@]}" --json name --jq length </dev/null >/dev/null 2>&1; do
-    if (( ++tries > 30 )); then
-      print -r -- "    ${yellow}!${rst} no checks registered after 60s — merging without a CI wait"
-      REPLY="$new"; return 0
-    fi
-    sleep 2
-  done
-  if ! gh pr checks "$num" "${repo_flag[@]}" --watch --fail-fast </dev/null; then
-    print -r -- "  ${red}✗${rst} ${cyan}${id}${rst}: ${red}CI failed${rst} on the updated branch — left open"; return 1
-  fi
-  print -r -- "    ${green}✓${rst} CI passed on ${new[1,7]}"
+  _gh_wait_ci "$repo" "$num" "$id" "$new" || return $?
   REPLY="$new"
+}
+
+# Block until CI on a PR's head finishes, drawing one status line in place.
+# Not `gh pr checks --watch`: that takes over the whole terminal (alternate
+# screen), and its Ctrl+C handler exits 1 (iostreams.go,
+# StartAlternateScreenBuffer), which read as "CI failed" and left a green PR
+# open while the batch went on.
+#   _gh_wait_ci <repo|""> <num> <id> <sha>
+#   → 0 passed (or no check registered within 60s) · 1 a check failed or was
+#     cancelled · 3 the user pressed s to stop waiting
+# Done means nothing pending on two polls in a row with the same number of
+# checks: workflows register in waves, and the first wave can be all skipped.
+# --json mode exits 0 whatever the checks' state, and 1 with no output when
+# none has registered yet; a poll that fails is retried, not counted as CI.
+# On a terminal, s stops waiting and leaves the PR open; Ctrl+C stops ghm.
+_gh_wait_ci() {
+  local repo="$1" num="$2" id="$3" sha="$4"
+  local -a repo_flag; [[ -n "$repo" ]] && repo_flag=(--repo "$repo")
+  local green red yellow cyan magenta dim bold rst alarm; _gh_palette 1
+  local tty=; [[ -t 0 && -t 1 ]] && tty=1
+  local short="${sha[1,7]}" start=$SECONDS empty=0 last=-1 prev= key
+  local rows bucket name link elapsed msg more suffix
+  integer width
+  local -a pending failed
+  integer total passed skipped
+  while :; do
+    rows=$(gh pr checks "$num" "${repo_flag[@]}" --json bucket,name,link \
+             --jq '.[] | "\(.bucket)\t\(.name)\t\(.link)"' </dev/null 2>/dev/null)
+    pending=() failed=() total=0 passed=0 skipped=0
+    while IFS=$'\t' read -r bucket name link; do
+      [[ -n "$name" ]] || continue
+      (( total++ ))
+      case "$bucket" in
+        pass)     (( passed++ )) ;;
+        skipping) (( skipped++ )) ;;
+        pending)  pending+=("$name") ;;
+        *)        failed+=("${bucket}: ${name}${link:+ ${dim}${link}${rst}}") ;;
+      esac
+    done <<< "$rows"
+    elapsed="$(( (SECONDS - start) / 60 ))m$(( (SECONDS - start) % 60 ))s"
+    [[ -n "$tty" ]] && print -n -- $'\r\e[K'
+
+    if (( ${#failed} )); then
+      print -r -- "  ${red}✗${rst} ${cyan}${id}${rst}: ${red}CI failed${rst} on the updated branch (${short}, ${elapsed}) — left open"
+      for name in "${failed[@]}"; do print -r -- "    ${dim}↳${rst} ${name}"; done
+      return 1
+    fi
+    if (( total > 0 && ${#pending} == 0 && total == last )); then
+      print -r -- "    ${green}✓${rst} CI passed on ${short} — ${passed} passed, ${skipped} skipped (${elapsed})"
+      return 0
+    fi
+    if (( total == 0 && last <= 0 && ++empty > 30 )); then
+      print -r -- "    ${yellow}!${rst} no checks registered after 60s — merging without a CI wait"
+      return 0
+    fi
+    (( total > 0 )) && last=$total
+
+    # One line: progress, the first pending names, elapsed time. On a terminal
+    # it is redrawn in place and cut to the width; otherwise printed on change.
+    if (( total == 0 )); then
+      msg="waiting for checks to register"
+    else
+      msg="[$(( total - ${#pending} ))/${total}]"
+      (( ${#pending} )) && msg+=" pending: ${(j:, :)pending[1,2]}"
+      more=$(( ${#pending} - 2 )); (( more > 0 )) && msg+=" +${more}"
+    fi
+    if [[ -n "$tty" ]]; then
+      msg="CI on ${short} ${msg}"
+      suffix="  ${elapsed}  s=stop waiting"
+      width=$(( ${COLUMNS:-80} - 7 - ${#suffix} ))
+      (( ${#msg} > width )) && msg="${msg[1,width-1]}…"
+      print -n -r -- "    ${yellow}⏳${rst} ${msg}${dim}${suffix}${rst}"
+      key=
+      read -s -t "$(( total ? 10 : 2 ))" -k 1 key
+      if [[ "$key" == [sS] ]]; then
+        print -n -- $'\r\e[K'
+        print -r -- "  ${dim}–${rst} ${cyan}${id}${rst}: stopped waiting for CI on ${short} (${elapsed}) — left open"
+        return 3
+      fi
+    else
+      [[ "$msg" != "$prev" ]] && print -r -- "    ${yellow}⏳${rst} CI on ${short} ${msg}"
+      prev="$msg"
+      sleep "$(( total ? 10 : 2 ))"
+    fi
+  done
 }
 
 # Offer to start Claude on each PR the batch left CONFLICTING. Runs after the

@@ -81,8 +81,11 @@ reset() {
 
 # pr <number> [key=value ...]: write one PR fixture. Keys and defaults below.
 #   label   rebase|squash|"" (the merge:* label)   update  ok|uptodate|conflict
-#   checks  pass|fail (CI on the updated head)     merge   ok|fail|auto (auto =
-#                                                  --auto only enables auto-merge)
+#   checks  CI on the updated head, one snapshot per `gh pr checks` poll, the
+#           last repeating: snapshots split on ';', each "<bucket>:<name>,..."
+#           (bucket pass|fail|pending|skipping|cancel), or pass / fail (one
+#           check "ci"), or none (no check registered yet: gh exits 1)
+#   merge   ok|fail|auto (auto = --auto only enables auto-merge)
 #   required "<bucket>:<name>,..." — required checks gh pr checks --required
 #            reports (bucket pending|fail|pass)    review  the reviewDecision
 #   threads  number of unresolved review threads
@@ -217,9 +220,21 @@ gh() {
       esac ;;
     'pr checks')
       n=${pos[3]}
-      if (( ${pos[(Ie)--required]} )); then jq -r "${jqx:-.}" <<< "$(_pr_get $(_pr_file $repo "$n") ._required)"
-      elif [[ -n $jqx ]]; then jq -r "$jqx" <<< '[{"name":"ci"}]'
-      else [[ $(_pr_get $(_pr_file $repo "$n") ._checks) == pass ]]; fi ;;
+      f=$(_pr_file $repo "$n")
+      if (( ${pos[(Ie)--required]} )); then jq -r "${jqx:-.}" <<< "$(_pr_get $f ._required)"
+      else
+        local -a snaps=(${(s:;:)$(_pr_get $f ._checks)})
+        integer i=$(_pr_get $f '._polls // 0')
+        _pr_set $f "._polls = $(( i + 1 ))"
+        local snap=${snaps[$(( i + 1 > $#snaps ? $#snaps : i + 1 ))]}
+        case $snap in
+          pass) snap=pass:ci ;;
+          fail) snap=fail:ci ;;
+          none) print -r -- "no checks reported on the 'feat-$n' branch" >&2; return 1 ;;
+        esac
+        jq -n --arg s "$snap" '$s | split(",") | map(split(":") | {bucket: .[0], name: .[1], link: ("https://ci.example/" + .[1])})' \
+          | jq -r "${jqx:-.}"
+      fi ;;
     'issue list')
       jq -r "${jqx:-.}" $W/issues.json ;;
     *)
@@ -378,6 +393,43 @@ printed "BEHIND: the update says the branch is behind its base" '#5: branch is b
 reset; pr 5 mss=BEHIND checks=fail
 run ghm 5
 uncalled "CI fails on the updated head: not merged" 'gh pr merge'
+printed "CI fails: the failing check is named" 'fail: ci'
+
+# The CI wait polls gh pr checks --json itself and prints one line per change
+# (in place, on a terminal) instead of gh's full-screen --watch.
+reset; pr 5 mss=BEHIND checks='pending:build,skipping:lint;pass:build,skipping:lint'
+run ghm 5
+called "CI pending, then green: merged pinned to the new head" 'gh pr merge 5 --match-head-commit sha5b --squash --delete-branch'
+printed "CI wait: progress shown inline" 'CI on sha5b [1/2] pending: build'
+printed "CI wait: the result counts passed and skipped checks" 'CI passed on sha5b — 1 passed, 1 skipped'
+uncalled "CI wait: gh's full-screen watch is not used" '--watch'
+
+reset; pr 5 mss=BEHIND checks='skipping:labels;skipping:labels,fail:build'
+run ghm 5
+uncalled "CI: first wave all skipped, a later wave fails: not merged" 'gh pr merge'
+
+reset; pr 5 mss=BEHIND checks='pending:build;cancel:build'
+run ghm 5
+uncalled "CI: a cancelled check: not merged" 'gh pr merge'
+printed "CI: a cancelled check is named" 'cancel: build'
+
+reset; pr 5 mss=BEHIND checks='none;none;pass'
+run ghm 5
+called "CI: checks register late: waits for them, then merges" 'gh pr merge 5 --match-head-commit sha5b --squash --delete-branch'
+printed "CI: checks register late: says so while waiting" 'waiting for checks to register'
+
+reset; pr 5 mss=BEHIND checks='none;none;fail'
+run ghm 5
+uncalled "CI: checks register late and fail: not merged" 'gh pr merge'
+
+reset; pr 5 mss=BEHIND checks='pending:build;none;pass:build'
+run ghm 5
+called "CI: a failed poll mid-wait is retried, not read as a result" 'gh pr merge 5 --match-head-commit sha5b --squash --delete-branch'
+
+reset; pr 5 mss=BEHIND checks=none
+run ghm 5
+printed "CI: no check ever registers: says so" 'no checks registered after 60s'
+called "CI: no check ever registers: merges pinned to the new head" 'gh pr merge 5 --match-head-commit sha5b --squash --delete-branch'
 
 reset; pr 5 mergeable=CONFLICTING; answers n
 run ghm 5
@@ -584,7 +636,7 @@ uncalled "--auto, checks outstanding: no pull, nothing merged" 'git pull'
 reset; pr 5 mss=BEHIND merge=auto
 run ghm --auto 5
 called "--auto, BEHIND: branch updated" 'gh pr update-branch 5'
-uncalled "--auto, BEHIND: no wait for CI on the updated head" 'gh pr checks 5 --watch'
+uncalled "--auto, BEHIND: no wait for CI on the updated head" 'gh pr checks 5 --json bucket'
 called "--auto, BEHIND: merge queued unpinned, since CI has not run on the new head" 'gh pr merge 5 --squash --delete-branch --auto'
 
 reset; pr 5; FZF_PICK=(5); answers y
