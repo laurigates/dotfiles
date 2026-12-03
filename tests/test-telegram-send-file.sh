@@ -21,12 +21,15 @@
 #   Flags    -d sends an image as a document; -s sets disable_notification.
 #   Path     a path holding `"`, `;` and `,` is quoted for curl -F.
 #   BigPhoto a PNG over 10 MB and under 50 MB goes to sendDocument.
+#   AtLimit  a PNG of exactly 10 MB still goes to sendPhoto, and an MP4 of
+#            exactly 50 MB is uploaded, so the limits are inclusive.
 #   Oversize a file over 50 MB: exit 2, the limit is named, curl never called.
 #   Missing  a missing file, a directory, an empty file, no arguments: exit 2,
 #            curl never called.
 #   Env      token or chat id unset: exit 2, the variable is named, curl never
 #            called.
-#   API      ok:false from the Bot API: exit 1, code and description printed.
+#   API      ok:false from the Bot API: exit 1, code and description printed;
+#            a description that echoes the token is printed with it redacted.
 #   Curl     curl fails and echoes the URL (token included) on stderr: exit 1,
 #            the error is printed with the token redacted.
 #   Token    no scenario's stdout or stderr contains the fake token.
@@ -87,6 +90,9 @@ case "$STUB_MODE" in
     echo '{"ok":true,"result":{"message_id":7}}' ;;
   apierr)
     echo '{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}' ;;
+  apierr_token)
+    # An error description that echoes the request URL, token included.
+    echo "{\"ok\":false,\"error_code\":404,\"description\":\"Not Found: ${url}\"}" ;;
   curlfail)
     echo "curl: (6) Could not resolve host while fetching ${url}" >&2
     exit 6 ;;
@@ -130,6 +136,10 @@ cp "$FIX/shot.png" "$FIX/big.png"
 grow "$FIX/big.png" $((10 * 1024 * 1024 + 1))
 cp "$FIX/clip.mp4" "$FIX/huge.mp4"
 grow "$FIX/huge.mp4" $((50 * 1024 * 1024 + 1))
+cp "$FIX/shot.png" "$FIX/limit.png"
+grow "$FIX/limit.png" $((10 * 1024 * 1024))
+cp "$FIX/clip.mp4" "$FIX/limit.mp4"
+grow "$FIX/limit.mp4" $((50 * 1024 * 1024))
 
 # The fixtures must be typed as intended, or the routing checks prove nothing.
 mime() { file -b -L --mime-type -- "$1"; }
@@ -138,6 +148,8 @@ check "fixture: big.png is image/png" test "$(mime "$FIX/big.png")" = image/png
 check "fixture: clip.mp4 is video/mp4" test "$(mime "$FIX/clip.mp4")" = video/mp4
 check "fixture: big.png is over 10 MB" test "$(wc -c <"$FIX/big.png")" -gt $((10 * 1024 * 1024))
 check "fixture: huge.mp4 is over 50 MB" test "$(wc -c <"$FIX/huge.mp4")" -gt $((50 * 1024 * 1024))
+check "fixture: limit.png is exactly 10 MB" test "$(wc -c <"$FIX/limit.png")" -eq $((10 * 1024 * 1024))
+check "fixture: limit.mp4 is exactly 50 MB" test "$(wc -c <"$FIX/limit.mp4")" -eq $((50 * 1024 * 1024))
 
 # run <name> <mode> [args...]: run telegram-send-file; stdout+stderr to
 # $WORK/<name>.out, exit code to $WORK/<name>.rc, curl arguments to
@@ -239,6 +251,15 @@ run bigphoto ok "$FIX/big.png"
 check "bigphoto: exit 0" test "$(rc bigphoto)" = 0
 check "bigphoto: an image over 10 MB goes to sendDocument" test "$(method bigphoto)" = sendDocument
 
+# ── AtLimit ──────────────────────────────────────────────────────────────────
+run limitphoto ok "$FIX/limit.png"
+check "limitphoto: exit 0" test "$(rc limitphoto)" = 0
+check "limitphoto: a PNG of exactly 10 MB goes to sendPhoto" test "$(method limitphoto)" = sendPhoto
+
+run limitvideo ok "$FIX/limit.mp4"
+check "limitvideo: exit 0" test "$(rc limitvideo)" = 0
+check "limitvideo: an MP4 of exactly 50 MB is uploaded" test "$(method limitvideo)" = sendVideo
+
 # ── Oversize ─────────────────────────────────────────────────────────────────
 run oversize ok "$FIX/huge.mp4"
 check "oversize: exit 2" test "$(rc oversize)" = 2
@@ -270,6 +291,11 @@ check "apierr: error code printed" has "$WORK/apierr.out" "400"
 check "apierr: description printed" has "$WORK/apierr.out" "chat not found"
 check "apierr: names the method" has "$WORK/apierr.out" "sendDocument"
 
+run apitoken apierr_token "$FIX/notes.txt"
+check "apitoken: exit 1" test "$(rc apitoken)" = 1
+check "apitoken: description printed" has "$WORK/apitoken.out" "Not Found"
+check "apitoken: the token is redacted" has "$WORK/apitoken.out" "<redacted>"
+
 # ── Curl ─────────────────────────────────────────────────────────────────────
 run curlfail curlfail "$FIX/notes.txt"
 check "curlfail: exit 1" test "$(rc curlfail)" = 1
@@ -281,7 +307,7 @@ check "curlfail: the token is redacted" has "$WORK/curlfail.out" "<redacted>"
 # doing.
 check "token control: curl was given the token in the URL" has "$WORK/curlfail.curl" "$FAKE_TOKEN"
 for name in notoken nochat image video other caption asdoc silent badflag oddpath \
-    bigphoto oversize missing isdir empty noargs apierr curlfail; do
+    bigphoto limitphoto limitvideo oversize missing isdir empty noargs apierr apitoken curlfail; do
     check "$name: output contains no token" lacks "$WORK/$name.out" "$FAKE_TOKEN"
 done
 

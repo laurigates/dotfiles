@@ -16,7 +16,7 @@ This guide helps you migrate from the current Homebrew + uv + Makefile setup to 
 A comprehensive mise configuration that includes:
 
 - **Runtime Versions**: Python (3.11, 3.13), Node (22), Bun, Go (1.23), Rust (stable)
-- **Python Tools**: All 18 tools from `.chezmoidata.toml` via `pipx:` backend (automatically uses uvx!)
+- **Python Tools**: All 16 tools from `.chezmoidata.toml` via `pipx:` backend (automatically uses uvx!)
 - **CLI Tools**: Kubernetes, Terraform, search tools via `aqua:` backend (security-focused)
 - **Environment Variables**: Editor settings, XDG directories (API tokens are not loaded; see ADR-0026)
 - **Tasks**: Global tasks that do not read this repo (repo tasks moved to `.mise.toml`)
