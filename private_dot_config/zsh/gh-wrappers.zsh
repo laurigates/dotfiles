@@ -551,8 +551,10 @@ _gh_block_reason() {
     DRAFT)  why+=("is a draft") ;;
   esac
 
-  # gh pr checks exits non-zero while a check is pending or failing, but still
-  # prints the JSON, so the output is read and the status ignored.
+  # With --json, gh pr checks exits 0 whatever the checks' state (the export
+  # returns before the pending/failed exit codes, checks.go), and 1 with no
+  # output when no required check is reported. So the output is read and the
+  # status ignored.
   local bucket name
   while IFS=$'\t' read -r bucket name; do
     [[ -n "$name" ]] || continue
