@@ -55,7 +55,7 @@ Note: node, go, rust not in Homebrew list, so no conflicts.
 
 ### Python Tools (Keep in uv_tools for now)
 
-**Decision**: Keep the 18 Python tools in `uv_tools` section of `.chezmoidata.toml` during migration phase.
+**Decision**: Keep the 16 Python tools in `uv_tools` section of `.chezmoidata.toml` during migration phase.
 
 **Reasoning**:
 - The `run_onchange_01-update-packages.sh.tmpl` script still uses these

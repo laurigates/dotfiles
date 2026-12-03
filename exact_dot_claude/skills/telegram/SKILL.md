@@ -286,9 +286,10 @@ and no runtime dependencies beyond `curl`, `jq` and `file`.
 
 ## Rationale
 
-Telegram is the user's "I might be on my phone" channel. The three
-tools make the natural patterns one-line: notify (no reply needed),
-ask (block on a free-text reply), and poll (block on a pick among
-fixed options). Keep messages signal-rich and
+Telegram is the user's "I might be on my phone" channel. The five
+scripts make the natural patterns one-line: notify (no reply needed),
+send-file (deliver a file), ask (block on a free-text reply), poll
+(block on a pick among fixed options), and check (diagnose the
+configuration without printing the token). Keep messages signal-rich and
 infrequent — see `telegram-communication.md` for the policy on
 when to send vs. stay quiet.

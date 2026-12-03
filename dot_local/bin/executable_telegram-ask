@@ -57,8 +57,14 @@ QUESTION="$*"
 for var in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
   [[ -n "${!var:-}" ]] || printf -v "$var" '%s' "$(fnox get "$var" 2>/dev/null || true)"
 done
-: "${TELEGRAM_BOT_TOKEN:?telegram-ask: TELEGRAM_BOT_TOKEN not set (store it with: fnox -c ~/.config/fnox/local.toml set TELEGRAM_BOT_TOKEN)}"
-: "${TELEGRAM_CHAT_ID:?telegram-ask: TELEGRAM_CHAT_ID not set (store it with: fnox -c ~/.config/fnox/local.toml set TELEGRAM_CHAT_ID)}"
+# An explicit exit 2: `: "${VAR:?}"` exits 1, which telegram-ask and
+# telegram-poll use for TIMEOUT.
+for var in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
+  if [[ -z "${!var:-}" ]]; then
+    echo "telegram-ask: ${var} not set (store it with: fnox -c ~/.config/fnox/local.toml set ${var})" >&2
+    exit 2
+  fi
+done
 
 API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
 
