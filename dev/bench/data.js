@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796293917477,
+  "lastUpdate": 1796295089100,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7787,6 +7787,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0065472696,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "61339f749e24e78e912a1711163faca5071ad086",
+          "message": "docs(zsh): correct what gh pr checks --json exits with in _gh_block_reason\n\nThe comment said --json exits non-zero while a check is pending or failing. In gh 2.106.0 (pkg/cmd/pr/checks/checks.go) the export path returns before the pending (8) and failed (1) exit codes; only a missing required check exits 1. The code already ignores the status, so only the comment changes.",
+          "timestamp": "2026-12-03T12:50:23+02:00",
+          "tree_id": "f82d017391c846349cade2b9a52cb31dc132f713",
+          "url": "https://github.com/laurigates/dotfiles/commit/61339f749e24e78e912a1711163faca5071ad086"
+        },
+        "date": 1796295088311,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.096225402,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012574406,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0009942744,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0103125252,
             "unit": "s"
           }
         ]
