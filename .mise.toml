@@ -78,8 +78,8 @@ description = "Regression test: Claude plugin/marketplace references resolve (al
 run = "tests/test-claude-plugin-references.sh"
 
 [tasks."test:context-budget"]
-description = "Regression test: always-loaded Claude global context stays within budget (size, repo-specific markers, frontmatter)"
-run = "tests/test-claude-context-budget.sh"
+description = "Regression test: always-loaded Claude global context stays within budget (size, repo-specific markers, frontmatter); warns past 95% and prints headroom"
+run = "tests/test-claude-context-budget.sh --self-test && tests/test-claude-context-budget.sh"
 
 [tasks."test:shell-precedence"]
 description = "Regression test: interactive-shell lookup order (PATH mise > brew > system; fpath ~/.zfunc > zsh > brew)"

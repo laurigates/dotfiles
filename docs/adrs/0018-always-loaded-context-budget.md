@@ -71,7 +71,9 @@ response is to promote or cut content, not to raise the number.
 ### Option 1: Byte ceiling with a promotion ladder (chosen)
 
 A regression test fails above a fixed byte count, and content moves down the
-table above. **Pros:** deterministic; the limit is checked on every commit.
+table above. Every run prints the remaining headroom and warns, without
+failing, past 95% of the ceiling, so a cleanup can start before the test fails
+(laurigates/claude-plugins#2324). **Pros:** deterministic; the limit is checked on every commit.
 **Cons:** bytes approximate tokens; the stub and skill can drift apart.
 
 ### Option 2: Raise the ceiling as the rule set grows
