@@ -17,6 +17,13 @@
 # the recipe slot (issue #610). The completer now reads `.modules` of the dump
 # for both.
 #
+# In the space form, the words after a module recipe are its arguments. Neither
+# the native completer nor the grouped path offered anything there; the
+# completer now names the recipe's parameter for that slot and offers files
+# (issue #627). A module marked `[private]` is left out of the `modules` group:
+# `just --dump` carries no privacy for modules (just 1.59), so the completer
+# keeps only the modules `just --list` shows.
+#
 # Why the run is shaped this way
 # ------------------------------
 # Completion is a property of a live shell, so the checks drive a real
@@ -45,11 +52,14 @@ for tool in just jq zsh; do
 done
 
 # The shipped completer, alone on fpath, so no installed ~/.zfunc/_just is used.
-mkdir -p "$WORK/zfunc" "$WORK/proj/tools/labels/sub"
+mkdir -p "$WORK/zfunc" "$WORK/proj/tools/labels/sub" "$WORK/proj/tools/hidden"
 cp "$REPO_ROOT/dot_zfunc/_just" "$WORK/zfunc/_just"
 
 cat > "$WORK/proj/justfile" <<'JUST'
 mod labels 'tools/labels'
+
+[private]
+mod hidden 'tools/hidden'
 
 # Root recipe, completed by the grouped path
 [group('dev')]
@@ -61,6 +71,14 @@ mod sub
 
 # Module recipe
 stickerprint:
+    @true
+
+# Module recipe with parameters
+printsize paper copies='1':
+    @true
+JUST
+cat > "$WORK/proj/tools/hidden/justfile" <<'JUST'
+secretthing:
     @true
 JUST
 cat > "$WORK/proj/tools/labels/sub/justfile" <<'JUST'
@@ -147,6 +165,14 @@ expect 'just labels su' 'just labels sub ' \
     "just labels su<TAB> completes the submodule name (space form)"
 expect 'just labels sub deep' 'just labels sub deepthing' \
     "just labels sub deep<TAB> completes the nested module recipe"
+expect 'just labels printsize ' 'paper' \
+    "just labels printsize <TAB> names the first parameter (space form)"
+expect 'just labels printsize a4 ' 'copies' \
+    "just labels printsize a4 <TAB> names the second parameter (space form)"
+expect 'just labels printsize too' 'just labels printsize tools/' \
+    "just labels printsize too<TAB> completes a file name as the argument"
+expect_not 'just hid' 'just hidden' \
+    "just hid<TAB> does not offer the [private] module"
 
 echo
 echo "Passed: $pass_count  Failed: $fail_count"
