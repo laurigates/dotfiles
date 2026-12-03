@@ -263,6 +263,12 @@ echo x >"$HOME/.claude/skills/kitty-show-image/SKILL.md"
 cycle "$id"
 check "$id: other skills stay" '[ -d "$HOME/.claude/skills/telegram" ] && [ ! -e "$HOME/.claude/skills/kitty-show-image" ]'
 
+id=2026-12-03-remove-podio-ticket-updates-skill
+mkdir -p "$HOME/.claude/skills/podio-ticket-updates" "$HOME/.claude/skills/telegram"
+echo x >"$HOME/.claude/skills/podio-ticket-updates/SKILL.md"
+cycle "$id"
+check "$id: other skills stay" '[ -d "$HOME/.claude/skills/telegram" ] && [ ! -e "$HOME/.claude/skills/podio-ticket-updates" ]'
+
 id=2026-11-12-uninstall-telegram-send
 echo "telegram-send v0.39.2" >"$STUB_DB/uv"; echo "pipx:telegram-send" >"$STUB_DB/mise"
 mkdir -p "$HOME/.config" "$HOME/Library/Application Support"
