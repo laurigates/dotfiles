@@ -34,7 +34,7 @@ cmd=$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null || echo "")
 # `eval "..."`) at a command position, whose quoted argument is itself a
 # `chezmoi ... apply` invocation, is real executable content — not prose —
 # so it must not be discarded by the quote-strip below.
-if printf '%s\n' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*(command[[:space:]]+)?(bash|sh|zsh|eval)([[:space:]]+-[a-zA-Z]+)*[[:space:]]+["'"'"'][[:space:]]*(command[[:space:]]+)?chezmoi[[:space:]][^;&|"'"'"']*\bapply\b'; then
+if grep -Eq '(^|[;&|(])[[:space:]]*(command[[:space:]]+)?(bash|sh|zsh|eval)([[:space:]]+-[a-zA-Z]+)*[[:space:]]+["'"'"'][[:space:]]*(command[[:space:]]+)?chezmoi[[:space:]][^;&|"'"'"']*\bapply\b' <<<"$cmd"; then
     code="chezmoi apply"
 else
     code=$(sed -e "s/'[^']*'//g" -e 's/"[^"]*"//g' <<<"$cmd")

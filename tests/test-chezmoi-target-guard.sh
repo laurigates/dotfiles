@@ -65,7 +65,7 @@ esac
 exit 0
 EOF
 chmod +x "$STUB_DIR/chezmoi"
-PATH="$STUB_DIR:$PATH" command -v chezmoi | grep -q "^$STUB_DIR/" ||
+grep -q "^$STUB_DIR/" < <(PATH="$STUB_DIR:$PATH" command -v chezmoi) ||
     { echo "FAIL: chezmoi stub is not first on PATH"; exit 1; }
 
 run_hook() {

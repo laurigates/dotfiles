@@ -25,12 +25,27 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Homebrew
-        uses: Homebrew/actions/setup-homebrew@ceec4e8419bb3c97ce96e9dda7738499ed5f869d # 2026.11.14.1
+      - name: Setup mise
+        # Installs shellcheck at the version pinned in .mise.toml, the same one
+        # lint:shell and the smoke Linters job use. An unversioned
+        # `brew install shellcheck` picked up 0.12.0 and its new SC2337 check
+        # with no commit here.
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          version: 2026.9.12
 
-      - name: Install testing dependencies
+      - name: Assert chezmoi matches the .mise.toml pin
+        run: tests/test-ci-pins.sh --assert-installed
+
+      - name: Assert shellcheck matches the .mise.toml pin
         run: |
-          brew install shellcheck shfmt
+          pin=$(sed -nE 's/^shellcheck[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' .mise.toml)
+          got=$(shellcheck --version | sed -nE 's/^version: //p')
+          if [ -z "$pin" ] || [ "$got" != "$pin" ]; then
+            echo "::error::shellcheck is '${got:-missing}', .mise.toml pins '${pin:-nothing}'"
+            exit 1
+          fi
+          echo "ok: shellcheck $got, the .mise.toml pin"
 
       - name: Analyze shell scripts
         id: shell-analysis
