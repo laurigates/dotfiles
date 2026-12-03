@@ -14,6 +14,8 @@
 #   3. `bootstrap` adds the marketplace when absent, installs exactly the
 #      enabled-but-missing plugins at user scope, and is idempotent.
 #   4. A failed install makes `bootstrap` exit 1.
+#   5. zsh, shellcheck and column are required by default, and bootstrap
+#      installs them without an interactive dpkg prompt (#619).
 #
 # `claude` and `chezmoi` are stubs backed by fixture files; git is real.
 # CLOUD_ENV_BASH picks the interpreter, so the bash-3.2 path can be exercised
@@ -174,6 +176,65 @@ if grep -q "plugin install alpha-plugin" "$FIX/calls.log"; then
   pass "bootstrap: keeps installing after one failure"
 else
   fail "bootstrap: stopped at the first failure" "$(cat "$FIX/calls.log")"
+fi
+
+# --- zsh, shellcheck, column (#619) -------------------------------------------
+# The zsh suites and lint:shell need these, and the cloud image ships none of
+# them. To see them as missing on a host that has them, the script runs with a
+# PATH of stubs plus symlinks to only the tools it and the stubs call.
+restricted_path() {
+  local t
+  mkdir -p "$T/sys"
+  for t in jq git comm sort grep id cat mv sh env; do
+    ln -sf "$(command -v "$t")" "$T/sys/$t"
+  done
+  # Passthrough, so a non-root CI run exercises the same apt-get stub.
+  # shellcheck disable=SC2016  # $1 and $@ belong to the stub
+  printf '#!/bin/sh\n[ "$1" = -n ] && shift\nexec "$@"\n' >"$T/bin/sudo"
+  # Records each call and the environment apt needs to stay non-interactive;
+  # an install creates the commands its packages provide.
+  cat >"$T/bin/apt-get" <<'SH'
+#!/bin/sh
+echo "apt-get $* DEBIAN_FRONTEND=${DEBIAN_FRONTEND:-unset}" >>"$FIX/calls.log"
+[ "$1" = update ] && exit 0
+for a in "$@"; do
+  case "$a" in
+    zsh) printf '#!/bin/sh\n' >"$BIN/zsh"; chmod +x "$BIN/zsh" ;;
+    bsdextrautils) printf '#!/bin/sh\n' >"$BIN/column"; chmod +x "$BIN/column" ;;
+  esac
+done
+SH
+  cat >"$T/bin/uv" <<'SH'
+#!/bin/sh
+echo "uv $*" >>"$FIX/calls.log"
+[ "$*" = "tool install shellcheck-py" ] && { printf '#!/bin/sh\n' >"$BIN/shellcheck"; chmod +x "$BIN/shellcheck"; }
+exit 0
+SH
+  chmod +x "$T/bin/sudo" "$T/bin/apt-get" "$T/bin/uv"
+  export BIN="$T/bin"
+}
+
+setup defaults; restricted_path
+OUT="$(env -u CLOUD_ENV_REQUIRED_COMMANDS PATH="$T/bin:$T/sys" "$(command -v "$SH")" "$SUT" check 2>&1)"; RC=$?
+for c in zsh shellcheck column; do
+  if grep -q "FAIL  command $c: not on PATH" <<<"$OUT"; then
+    pass "check: $c is a required command by default"
+  else
+    fail "check: $c is not required by default" "$OUT"
+  fi
+done
+
+setup aptboot; restricted_path
+OUT="$(PATH="$T/bin:$T/sys" CLOUD_ENV_REQUIRED_COMMANDS="jq zsh column shellcheck" "$(command -v "$SH")" "$SUT" bootstrap 2>&1)"; RC=$?
+expect "bootstrap: installs zsh, column and shellcheck, check passes" 0 "all checks passed"
+if [ "$(grep -c '^apt-get update' "$FIX/calls.log")" -eq 1 ] \
+   && head -1 "$FIX/calls.log" | grep -q '^apt-get update' \
+   && grep -q '^apt-get install -y .*Dpkg::Options::=--force-confold.* zsh DEBIAN_FRONTEND=noninteractive$' "$FIX/calls.log" \
+   && grep -q '^apt-get install -y .* bsdextrautils DEBIAN_FRONTEND=noninteractive$' "$FIX/calls.log" \
+   && grep -qx 'uv tool install shellcheck-py' "$FIX/calls.log"; then
+  pass "bootstrap: one apt-get update, non-interactive installs keeping old conffiles, shellcheck from PyPI"
+else
+  fail "bootstrap: unexpected install calls" "$(cat "$FIX/calls.log")"
 fi
 
 echo
