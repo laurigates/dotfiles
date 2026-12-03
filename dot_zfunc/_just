@@ -68,6 +68,38 @@ _just_recipes_grouped() {
   json="$(just $_just_dump_args --dump --dump-format json 2>/dev/null)" || return 1
   [[ -n $json ]] || return 1
 
+  # Space form, argument slot: `just labels build <TAB>`. The words name one or
+  # more modules, then a recipe of the last one, then that recipe's arguments
+  # so far. Neither completer offers anything here (the native one does not
+  # resolve a space-form path), so name the parameter for this slot, the last
+  # one again when it is variadic, and offer files as the native completer
+  # does at a root recipe's argument. Prints  name<TAB>default.
+  if (( ${#_just_mod_path} >= 2 )); then
+    local param
+    param="$(print -r -- "$json" | jq -r --args '
+      $ARGS.positional as $w
+      | (reduce range(0; $w | length) as $i ({m: ., i: 0, done: false};
+          if .done then .
+          elif (.m.modules[$w[$i]]? // null) != null
+          then {m: .m.modules[$w[$i]], i: ($i + 1), done: false}
+          else .done = true end)) as $s
+      | select($s.i >= 1 and $s.i < ($w | length))
+      | ($s.m.recipes[$w[$s.i]]? // empty) as $r
+      | (($w | length) - $s.i - 1) as $k
+      | ($r.parameters // []) as $ps
+      | if $k < ($ps | length) then $ps[$k]
+        elif ($ps | length) > 0 and $ps[-1].kind != "singular" then $ps[-1]
+        else empty end
+      | "\(.name)\t\(.default // "")"
+    ' "${_just_mod_path[@]}" 2>/dev/null)"
+    if [[ -n $param ]]; then
+      local pname=${param%%$'\t'*} pdef=${param#*$'\t'}
+      _message -r "argument: ${pname}${pdef:+ (default: ${pdef})}"
+      _files
+      return 0
+    fi
+  fi
+
   # Descend into the module named by each word of `_just_mod_path`. A word
   # that is not a module (a recipe argument: `just build <TAB>`) prints
   # nothing, and the native completer takes over.
@@ -101,6 +133,23 @@ _just_recipes_grouped() {
   local -a mods=()
   mods=(${(M)rows:#$'\x01'*})
   rows=(${rows:#$'\x01'*})
+
+  # Drop `[private]` modules. The dump has no privacy marker for a module
+  # (`private` and `attributes` are null under just 1.59), but `just --list`
+  # hides them and lists each public one as an indented `name ...` line. When
+  # `--list` prints nothing usable, every module stays listed.
+  if (( ${#mods} )); then
+    local -a public=()
+    public=(${(M)${(f)"$(just $_just_dump_args --list $_just_mod_path 2>/dev/null)"}:#[[:space:]]##[^[:space:]]## ...*})
+    public=(${${public##[[:space:]]##}%% *})
+    if (( ${#public} )); then
+      local -a kept=()
+      for r in $mods; do
+        (( ${public[(Ie)${${r#*$'\t'}%%$'\t'*}]} )) && kept+=$r
+      done
+      mods=($kept)
+    fi
+  fi
 
   # Ordered, unique group list: ungrouped first, then groups alphabetically
   # (mirrors `just --list`).
@@ -165,8 +214,9 @@ _just_recipes_grouped() {
 # after leading justfile-selecting flags, so `just -g <TAB>` groups the global
 # justfile's recipes instead of falling through to the flat clap list, and
 # after a space-form module path, so `just labels <TAB>` lists that module's
-# recipes rather than the root's.
-# Delegate everything else (flags, recipe arguments) to the native completer.
+# recipes rather than the root's, and after a space-form module recipe, so
+# `just labels build <TAB>` names build's parameter.
+# Delegate everything else (flags, other recipe arguments) to the native completer.
 # A word with `::` (`labels::b<TAB>`) is a module path in the `::` form, which
 # the native completer resolves itself.
 local -a _just_dump_args _just_mod_path
