@@ -49,7 +49,13 @@ esac
 # positive chezmoi-drift-guard.sh was fixed for in 2026-07. Backtick is
 # deliberately not an anchor: markdown inline code in a message body would
 # false-positive.
-grep -qE '(^|[;&|]|[$][(]|(^|[;&|(])[[:space:]]*(bash|sh|zsh|eval)[[:space:]]+(-[a-zA-Z]+[[:space:]]+)*["'"'"'])[[:space:]]*(command[[:space:]]+)?chezmoi[[:space:]][^;&|]*\b(apply|diff|status)\b' <<<"$cmd" || exit 0
+#
+# A chezmoi run on another machine (`ssh host 'x; chezmoi status'`) uses that
+# machine's config, so the local worktree is irrelevant (#629). Drop each
+# ssh/mosh call, its unquoted arguments and its quoted remote command before
+# matching; a local chezmoi after the call's separator still matches.
+local_cmd=$(printf '%s\n' "$cmd" | sed -E "s/(^|[;&|][[:space:]]*)(ssh|mosh)[[:space:]][^;&|'\"]*('[^']*'|\"[^\"]*\")?/\\1/g")
+grep -qE '(^|[;&|]|[$][(]|(^|[;&|(])[[:space:]]*(bash|sh|zsh|eval)[[:space:]]+(-[a-zA-Z]+[[:space:]]+)*["'"'"'])[[:space:]]*(command[[:space:]]+)?chezmoi[[:space:]][^;&|]*\b(apply|diff|status)\b' <<<"$local_cmd" || exit 0
 
 msg="Heads-up: this 'chezmoi' command runs from a Claude Code worktree (${cwd}), but chezmoi's source dir is PINNED in ~/.config/chezmoi/chezmoi.toml and no environment variable overrides it — so without --source it will operate on the MAIN checkout's content, silently ignoring the edits in this worktree. It will still exit 0. Either use the repo's recipes ('just apply' / 'just diff' / 'just status', or 'mise run apply'), which pass --source for you, or add: --source \"\$(git rev-parse --show-toplevel)\". If you meant to inspect main's applied state, proceed."
 
