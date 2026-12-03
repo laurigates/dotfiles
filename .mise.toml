@@ -94,7 +94,7 @@ description = "Regression test: cloud-env check/bootstrap exit non-zero on every
 run = "tests/test-cloud-env.sh"
 
 [tasks."test:repos-bootstrap"]
-description = "Regression test: run_after_20-repos-claude-config.sh checks ~/repos out in place, retries when the remote is unreachable, and never overwrites a file at a tracked path"
+description = "Regression test: run_after_20-repos-claude-config.sh checks ~/repos out in place, retries when the remote is unreachable, runs gh auth setup-git when gh is logged in but git cannot reach it, never overwrites a file at a tracked path, and stops on a ~/repos/.git with another origin (#644)"
 run = "tests/test-repos-claude-config-bootstrap.sh"
 
 [tasks."test:mcp-github"]

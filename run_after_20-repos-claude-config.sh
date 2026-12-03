@@ -12,9 +12,14 @@
 # has a checked-out HEAD, so a machine without access yet is retried on the next
 # apply rather than recorded as done:
 #
-#   * no access: GitHub over HTTPS with git's credential helper (`gh auth login`
-#     sets gh up as one). GIT_TERMINAL_PROMPT=0 fails at once instead of asking
-#     for a password, and the script prints one line and exits 0.
+#   * no access: GitHub over HTTPS with git's credential helper. When the
+#     probe fails and `gh auth status` succeeds, the script runs
+#     `gh auth setup-git` (gh logged in does not mean git can use it) and
+#     probes again. GIT_TERMINAL_PROMPT=0 fails at once instead of asking for a
+#     password; still unreachable, it prints one line and exits 0.
+#   * another repo already there: a ~/repos/.git whose origin is not this repo
+#     (the same repo over SSH counts as this one) stops with exit 1 naming both
+#     URLs, and nothing is changed.
 #   * a file in the way: `git checkout` refuses to overwrite an untracked file,
 #     the script exits 1 naming it, and ~/repos is left with an unborn HEAD that
 #     the next apply resumes from once the file is moved.
@@ -36,14 +41,39 @@ if ! command -v git >/dev/null 2>&1; then
     exit 0
 fi
 
+# owner/repo for a GitHub URL in any form (https, ssh, scp-like, with or
+# without .git); any other URL as given, minus a trailing .git.
+repo_id() {
+    local u="${1%/}"
+    u="${u%.git}"
+    case "$u" in
+        *github.com[:/]*) u="${u#*github.com[:/]}" ;;
+    esac
+    printf '%s\n' "$u"
+}
+
+# Never repoint someone else's repo: an origin that names another repo stops here.
+if [ -d "$dir/.git" ] && current="$(git -C "$dir" remote get-url origin 2>/dev/null)" \
+    && [ "$(repo_id "$current")" != "$(repo_id "$url")" ]; then
+    note "$dir is already a git repo with origin $current, not $url; stopped without changing it"
+    exit 1
+fi
+
 # Done already: ~/repos is its own repo (not a parent's) with a commit checked out.
 if [ -d "$dir/.git" ] && git -C "$dir" rev-parse -q --verify HEAD >/dev/null 2>&1; then
     exit 0
 fi
 
-if ! GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code "$url" refs/heads/main >/dev/null 2>&1; then
-    note "cannot reach $url yet (run 'gh auth login'); the next chezmoi apply retries"
-    exit 0
+probe() { GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code "$url" refs/heads/main >/dev/null 2>&1; }
+
+if ! probe; then
+    if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+        gh auth setup-git >/dev/null 2>&1 || true
+    fi
+    if ! probe; then
+        note "cannot reach $url yet (run 'gh auth login'); the next chezmoi apply retries"
+        exit 0
+    fi
 fi
 
 mkdir -p "$dir"
