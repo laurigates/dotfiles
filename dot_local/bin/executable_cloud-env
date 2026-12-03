@@ -26,7 +26,9 @@ MARKETPLACE_REPO="laurigates/claude-plugins"
 DOTFILES_REPO="laurigates/dotfiles"
 SETTINGS="${HOME}/.claude/settings.json"
 # Space-separated; overridable so the test suite can avoid network installers.
-REQUIRED_COMMANDS="${CLOUD_ENV_REQUIRED_COMMANDS:-jq gh uv uvx just mise pre-commit}"
+# zsh, shellcheck and column are what the zsh test suites and lint:shell need;
+# the cloud image ships none of them (#619).
+REQUIRED_COMMANDS="${CLOUD_ENV_REQUIRED_COMMANDS:-jq gh uv uvx just mise pre-commit zsh shellcheck column}"
 
 export PATH="${HOME}/.local/bin:${HOME}/.local/share/mise/shims:${PATH}"
 
@@ -57,10 +59,33 @@ marketplace_present() {
     | jq -e --arg m "$MARKETPLACE" 'any(.[]; .name == $m)' >/dev/null
 }
 
+# apt-get install, run once per bootstrap after one `apt-get update` (the cloud
+# image's package lists are empty). Non-interactive, stdin closed and keeping
+# existing conffiles, because dpkg otherwise stops at a conffile prompt for
+# zshrc and leaves zsh-common unconfigured (#619). Root runs it directly;
+# anyone else needs passwordless sudo.
+apt_updated=""
+apt_install() {
+  local run=""
+  command -v apt-get >/dev/null 2>&1 || { echo "no apt-get: install $* another way" >&2; return 1; }
+  [ "$(id -u)" -eq 0 ] || run="sudo -n"
+  if [ -z "$apt_updated" ]; then
+    $run env DEBIAN_FRONTEND=noninteractive apt-get update -q </dev/null || return 1
+    apt_updated=1
+  fi
+  $run env DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
+    -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@" </dev/null
+}
+
 # Installer for each command bootstrap may add. jq and gh have none: they are
 # expected in the base image, and their absence is a check failure.
 install_command() {
   case "$1" in
+    zsh)        apt_install zsh ;;
+    column)     apt_install bsdextrautils ;;
+    # PyPI wheel carrying the shellcheck binary: needs no apt or GitHub API,
+    # and works on macOS too.
+    shellcheck) uv tool install shellcheck-py ;;
     uv|uvx)     curl -LsSf https://astral.sh/uv/install.sh | sh ;;
     just)       uv tool install rust-just ;;
     pre-commit) uv tool install pre-commit ;;

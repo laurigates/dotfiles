@@ -14,6 +14,15 @@
 | gh-wrappers teeth | `mise run test:gh-wrappers-teeth` | After changing `private_dot_config/zsh/gh-wrappers.zsh` or its tests; runs the suite once per mutation, so not part of Full |
 | Docker | `mise run docker` | For environment changes |
 
+## Cloud Sessions
+
+A claude.ai cloud session runs only what is on disk. `cloud-env bootstrap`
+installs `zsh`, `shellcheck` and `column`, so the zsh suites, `tests/*.sh` and
+plain `shellcheck` run there. `mise run lint` and `pre-commit` download tools
+from the GitHub API, which the session's repository scope answers with 403, so
+they do not run; CI is their first run, and the report says they were not run
+(#619).
+
 ## Linting Standards
 
 - Shell scripts: shellcheck with `.shellcheckrc` config
