@@ -40,7 +40,7 @@ cmd=$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null || echo "")
 # an anchor — markdown inline code in message bodies (`chezmoi status` ...
 # apply) would false-positive. A wrapper quoted inside a commit message or PR
 # body does not itself sit at a command position, so it stays exempt.
-printf '%s\n' "$cmd" | grep -qE '(^|[;&|]|[$][(]|(^|[;&|(])[[:space:]]*(bash|sh|zsh|eval)[[:space:]]+(-[a-zA-Z]+[[:space:]]+)*["'"'"'])[[:space:]]*(command[[:space:]]+)?chezmoi[[:space:]][^;&|]*\bapply\b' || exit 0
+grep -qE '(^|[;&|]|[$][(]|(^|[;&|(])[[:space:]]*(bash|sh|zsh|eval)[[:space:]]+(-[a-zA-Z]+[[:space:]]+)*["'"'"'])[[:space:]]*(command[[:space:]]+)?chezmoi[[:space:]][^;&|]*\bapply\b' <<<"$cmd" || exit 0
 
 # Dry runs and verbose previews write nothing — no drift to lose.
 case "$cmd" in
