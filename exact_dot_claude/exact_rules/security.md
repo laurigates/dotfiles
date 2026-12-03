@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-02-16
+reviewed: 2026-12-02
 ---
 
 # Security
@@ -16,7 +16,10 @@ reviewed: 2026-02-16
 - MCP servers: wrap a stdio server's command in `fnox exec --only … --replace --`;
   give an HTTP server `"headersHelper": "fnox-mcp-header HEADER NAME"`. A
   `${VAR}` reference in `.mcp.json` only expands variables that are already
-  exported, so it has nothing to read
+  exported, so it has nothing to read. `fnox-mcp-header` sends the stored
+  value unchanged: for a bare token behind `Authorization: Bearer`, use
+  `"headersHelper": "fnox get NAME | jq -Rc '{Authorization: (\"Bearer \" + .)}'"`
+  (mcu-tinkering-lab#1365, GlitchTip)
 - Private files use `private_` prefix in chezmoi
 - Keep secrets out of version control
 

@@ -107,7 +107,10 @@ cloud-env-bootstrap:
 # .claude/settings.json enables, at the version current at that moment; the user
 # install then updates and the project entry does not. So pruning fixes today's
 # lag and the next session in that repo re-creates the entries — this audit is
-# the recurring check, the prune is the repair. Observed 2026-09-13:
+# the recurring check, the prune is the repair. A project entry at the SAME
+# version as the user install loads identical code, so it is not flagged: a repo
+# that commits enabledPlugins (so fresh clones elsewhere get the plugins) would
+# otherwise fail the audit after every session. Observed 2026-09-13:
 # 468 project-scope entries over 27 paths (11 of them deleted worktrees). In
 # ForumViriumHelsinki/infrastructure a `--debug plugins` session loaded
 # git-plugin 2.54.2 and github-actions-plugin 1.9.6 (8 skills) while user scope
@@ -136,8 +139,11 @@ plugins-install-audit:
     fi
     shadow="$(jq -r '[.[] | select(.id | endswith("@{{marketplace}}"))]
         | group_by(.id)
-        | map(select(any(.[]; .scope == "user")) | {id: .[0].id, n: ([.[] | select(.scope != "user")] | length)} | select(.n > 0))
-        | .[] | "\(.id)  (\(.n) project/local install(s))"' <<<"$json")"
+        | map(select(any(.[]; .scope == "user"))
+            | ([.[] | select(.scope == "user") | .version]) as $uv
+            | {id: .[0].id, uv: $uv[0], n: ([.[] | select(.scope != "user" and (.version as $v | $uv | index($v) | not))] | length)}
+            | select(.n > 0))
+        | .[] | "\(.id)  (\(.n) project/local install(s) at a version other than user \(.uv))"' <<<"$json")"
     if [ -z "$shadow" ]; then
       echo "{{GREEN}}No project/local install shadows a user-scope install.{{NORMAL}}"
     else
@@ -157,7 +163,8 @@ plugins-install-audit:
 plugins-prune-project-installs mode="dry-run":
     #!/usr/bin/env bash
     # Only entries whose plugin ALSO has a user-scope install are touched, so no
-    # plugin loses its last install. Two paths per entry:
+    # plugin loses its last install, and only those at a version other than the
+    # user install's (a same-version copy loads identical code). Two paths per entry:
     #   - projectPath exists: `claude plugin uninstall --scope <scope>` from that
     #     dir. The CLI also rewrites the project's COMMITTED .claude/settings.json
     #     — it dropped the plugin's enabledPlugins key and reordered keys in
@@ -176,7 +183,9 @@ plugins-prune-project-installs mode="dry-run":
       jq -r --arg m "$mp" '.plugins | to_entries[]
           | select(.key | endswith("@" + $m))
           | select(any(.value[]; .scope == "user"))
+          | [.value[] | select(.scope == "user") | .version] as $uv
           | .key as $id | .value[] | select(.scope != "user")
+          | select(.version as $v | $uv | index($v) | not)
           | [$id, .scope, .version, .projectPath] | @tsv' "$reg"
     }
     present() {
