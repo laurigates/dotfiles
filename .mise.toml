@@ -6,7 +6,8 @@
 [tools]
 chezmoi = "2.74.2"
 # lint:shell and the smoke Linters job use this shellcheck, so a local run and
-# CI report the same findings.
+# CI report the same findings. tests/test-ci-pins.sh fails if a workflow
+# installs shellcheck any other way (#691).
 shellcheck = "0.11.0"
 
 # ============================================================================

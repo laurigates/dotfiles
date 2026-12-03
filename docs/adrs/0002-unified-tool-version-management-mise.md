@@ -19,7 +19,8 @@ Accepted (Migration In Progress; lockfile not adopted)
 > and shellcheck and CI installs them from it (#418); mise, Python, bun,
 > pre-commit and the Claude Code CLI are exact versions in the workflows.
 > Renovate bumps all of these, and `tests/test-ci-pins.sh` fails on a floating
-> chezmoi, mise, Python, bun, pre-commit or Claude Code CLI (#440). Still
+> chezmoi, shellcheck, mise, Python, bun, pre-commit or Claude Code CLI (#440,
+> #691). Still
 > floating: node (pinned to a major only), the `brew install` packages in the
 > workflows and the bunx/npx MCP servers in `.github/claude-mcp-ci.json`, which
 > resolve at run time. The global config still uses `latest` and minor-line

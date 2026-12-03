@@ -43,6 +43,13 @@
 #      what the customManagers entry in renovate.json5 matches to bump it, so
 #      renovate.json5 must still hold that entry.
 #      node-version is not covered; it stays a major-only pin.
+#   F. shellcheck comes from one pin (#691). .mise.toml pins shellcheck to an
+#      exact X.Y.Z, and no workflow or composite action installs it another
+#      way (brew/apt/... install, release download, `mise use`,
+#      `shellcheck@<v>`, MISE_SHELLCHECK_VERSION). An unversioned
+#      `brew install shellcheck` in the coverage job picked up 0.12.0 and its
+#      new SC2337 check (#687). Unlike B, other tracked files are not scanned:
+#      test fixtures quote `brew install shellcheck` as data.
 #
 # Out of scope by design: the Homebrew `chezmoi` entry in
 # .chezmoidata/packages.toml. It bootstraps a machine before any mise config
@@ -87,7 +94,15 @@ BRANCH_NAMES='main|master|develop|dev|trunk|stable|nightly|beta|HEAD'
 SEMVER_RE='^[0-9]+\.[0-9]+\.[0-9]+$'
 
 # Install routes other than the pin. `[^#]` stops a match at a trailing comment.
-PKG_INSTALL_RE='(brew|apt|apt-get|snap|dnf|yum|pacman|apk|zypper|port|nix-env)[[:space:]]+(install|reinstall|upgrade|add|-S)([[:space:]]+[^#[:space:]]+)*[[:space:]]+([^#[:space:]]*/)?chezmoi([[:space:];&|"'"'"']|$)'
+# pkg_install_re <tool>: a system package manager installing <tool>.
+pkg_install_re() {
+    printf '%s' '(brew|apt|apt-get|snap|dnf|yum|pacman|apk|zypper|port|nix-env)[[:space:]]+(install|reinstall|upgrade|add|-S)([[:space:]]+[^#[:space:]]+)*[[:space:]]+([^#[:space:]]*/)?'"$1"'([[:space:];&|"'"'"']|$)'
+}
+PKG_INSTALL_RE=$(pkg_install_re chezmoi)
+# Installs of shellcheck other than the pin, matched in workflows and composite
+# actions only (rule F): a package manager, a release download, `mise use`,
+# `shellcheck@<v>`, or mise's per-tool version override variable.
+SHELLCHECK_INSTALL_RE="$(pkg_install_re shellcheck)"'|koalaman/shellcheck/releases|mise[[:space:]]+(use|u)[[:space:]][^#]*shellcheck|(^|[^[:alnum:]_/.-])shellcheck@|MISE_SHELLCHECK_VERSION'
 # Also: a .tool-versions-style `chezmoi latest` (a file, or mise-action's
 # tool_versions input) and mise's per-tool version override variable.
 OTHER_INSTALL_RE='go[[:space:]]+install[^#]*chezmoi|get\.chezmoi\.io|chezmoi\.io/get|twpayne/chezmoi/releases|(^|[^[:alnum:]_/.-])chezmoi@|mise[[:space:]]+(use|u)[[:space:]][^#]*chezmoi|(^|[^[:alnum:]_/.-])chezmoi[[:space:]]+(latest|stable|lts|system|ref:|prefix:|sub-|path:)|MISE_CHEZMOI_VERSION'
@@ -165,6 +180,27 @@ check_chezmoi_pin() {
             [ "$v" = "$pin" ] || fail "chezmoi $v named, but .mise.toml pins $pin: $hit"
         done < <(cd "$repo" && grep -nIHiE "$VERSION_RE" -- "${files[@]}" | drop_comments)
     fi
+}
+
+# --- F. shellcheck comes from the .mise.toml pin (#691) -----------------------
+check_shellcheck_pin() {
+    local repo="$1" pin n hit
+    pin=""
+    [ -f "$repo/.mise.toml" ] &&
+        pin=$(sed -nE 's/^[[:space:]]*shellcheck[[:space:]]*=[[:space:]]*"([^"]*)".*/\1/p' "$repo/.mise.toml")
+    n=$(printf '%s' "$pin" | grep -c . || true)
+    if [ "$n" -ne 1 ]; then
+        fail ".mise.toml must pin shellcheck exactly once (found $n entries)"
+    elif ! grep -Eq "$SEMVER_RE" <<<"$pin"; then
+        fail ".mise.toml pins shellcheck to '$pin', not an exact X.Y.Z"
+    fi
+
+    local files=()
+    while IFS= read -r hit; do files+=("$hit"); done < <(workflow_files "$repo")
+    [ "${#files[@]}" -gt 0 ] || return 0
+    while IFS= read -r hit; do
+        [ -n "$hit" ] && fail "shellcheck installed outside the .mise.toml pin: $hit"
+    done < <(cd "$repo" && grep -nIHE "$SHELLCHECK_INSTALL_RE" -- "${files[@]}" | drop_comments)
 }
 
 # --- A/C/D. Workflow refs, per-job mise setup, mise-action version -----------
@@ -581,6 +617,7 @@ run_static() {
     MISE_ACTION_VERSION=""
     check_workflows "$repo" "$online"
     check_chezmoi_pin "$repo"
+    check_shellcheck_pin "$repo"
     check_mise_installers "$repo"
     check_tool_pins "$repo"
 }
@@ -621,7 +658,7 @@ assert_installed() {
 write_good_fixture() {
     local d="$1"
     mkdir -p "$d/.github/workflows" "$d/private_dot_config/mise" "$d/scripts"
-    printf '[tools]\nchezmoi = "1.2.3"\n' >"$d/.mise.toml"
+    printf '[tools]\nchezmoi = "1.2.3"\nshellcheck = "0.11.0"\n' >"$d/.mise.toml"
     cat >"$d/.github/workflows/ci.yml" <<'EOF'
 name: CI
 on: push
@@ -808,6 +845,23 @@ self_test() {
         "sed -i.bak 's|MISE_VERSION=v2026.9.12 ||' Dockerfile"
     selftest_case "D: mise.run install at another mise version fails" fail "but jdx/mise-action pins 2026.9.12" \
         "sed -i.bak 's|MISE_VERSION=v2026.9.12|MISE_VERSION=v2026.1.1|' Dockerfile"
+    # F. shellcheck comes from the .mise.toml pin (#691).
+    selftest_case "F: missing shellcheck pin fails" fail "pin shellcheck exactly once" \
+        "printf '[tools]\nchezmoi = \"1.2.3\"\n' >.mise.toml"
+    selftest_case "F: fuzzy shellcheck pin fails" fail "pins shellcheck to 'latest'" \
+        "printf '[tools]\nchezmoi = \"1.2.3\"\nshellcheck = \"latest\"\n' >.mise.toml"
+    selftest_case "F: brew install shellcheck in a workflow fails" fail "shellcheck installed outside" \
+        "sed -i.bak 's|brew install neovim zsh|brew install neovim shellcheck zsh|' $wf"
+    selftest_case "F: apt-get install shellcheck in a composite action fails" fail "shellcheck installed outside" \
+        "mkdir -p .github/actions/lint && printf 'name: lint\nruns:\n  using: composite\n  steps:\n    - run: sudo apt-get install -y shellcheck\n      shell: bash\n' >.github/actions/lint/action.yml"
+    selftest_case "F: shellcheck release download in a workflow fails" fail "shellcheck installed outside" \
+        "printf '      - run: curl -LO https://github.com/koalaman/shellcheck/releases/download/v0.12.0/x.tar.xz\n' >>$wf"
+    selftest_case "F: mise use shellcheck@latest in a workflow fails" fail "shellcheck installed outside" \
+        "printf '      - run: mise use -g shellcheck@latest\n' >>$wf"
+    selftest_case "F: a commented-out brew install shellcheck passes" pass "" \
+        "printf '      # - run: brew install shellcheck\n' >>$wf"
+    selftest_case "F: brew install shellcheck outside workflows is out of scope" pass "" \
+        "printf 'fixture = \"brew install shellcheck\"\n' >scripts/fixture.py"
     selftest_case "guard: workflows with no parseable uses: fail" fail "parsed 0 uses:" \
         "printf 'name: x\non: push\njobs:\n  a:\n    runs-on: x\n    steps:\n      - run: true\n' >$wf"
 
@@ -935,7 +989,7 @@ case "$mode" in
 esac
 
 if [ "$fails" -ne 0 ]; then
-    echo "$fails failure(s). See tests/test-ci-pins.sh for what each check guards (#416, #418, #440)."
+    echo "$fails failure(s). See tests/test-ci-pins.sh for what each check guards (#416, #418, #440, #691)."
     exit 1
 fi
 exit 0
