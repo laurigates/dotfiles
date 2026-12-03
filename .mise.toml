@@ -67,7 +67,7 @@ fi
 # ----------------------------------------------------------------------------
 [tasks.test]
 description = "Run all tests (linting + setup verification + plugin refs + context budget + container testing)"
-depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:organize-stars", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
+depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:organize-stars", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:telegram-check", "test:telegram-send-file", "test:fnox-mcp-header", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
 
 [tasks."test:setup"]
 description = "Test initial setup script handles missing commands gracefully (Issue #128)"
@@ -140,6 +140,10 @@ run = "tests/test-chezmoi-exact-guard.sh"
 [tasks."test:chezmoi-target-guard"]
 description = "Regression test: the chezmoi-target-guard hook blocks file-tool and shell writes into ~/.claude rules, skills and CLAUDE.md and lets reads and ignored paths through"
 run = "tests/test-chezmoi-target-guard.sh"
+
+[tasks."test:chezmoi-worktree-source-guard"]
+description = "Regression test: the chezmoi-worktree-source-guard hook warns on a local chezmoi apply/diff/status in a worktree and stays quiet for --source, prose and chezmoi run over ssh (#629)"
+run = "tests/test-chezmoi-worktree-source-guard.sh"
 
 [tasks."test:hook-doc-citations"]
 description = "Regression test: every Claude hook that cites <path>.md (\"<heading>\") names a file and heading that exist in this repo (#595)"
