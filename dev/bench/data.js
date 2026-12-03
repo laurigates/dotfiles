@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796245165808,
+  "lastUpdate": 1796293376873,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7699,6 +7699,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.011423791999999999,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7e1de6e7824aff85b03a7c66d5ffd4661fd14d3e",
+          "message": "fix(plugins): flag project installs only when their version differs from user scope (#686)\n\nA repo that commits `enabledPlugins` (so clones in other environments\nget the plugins) makes Claude Code re-create project-scope registry\nentries at every session start, at the user install's version.\n`plugins-install-audit` failed on those, so `just doctor` in `~/repos`\nwent red after every session in such a repo (here:\n`laurigates/xfs-fiemap-contention`, 7 entries written at session start\n2026-12-03T04:50:12Z).\n\n`plugins-install-audit` and `plugins-prune-project-installs` now select\nonly project/local entries whose version differs from the user\ninstall's, the lag the check exists to catch. Same-version entries load\nidentical code and are left alone.\n\nVerification:\n- Same-version fixture (the pre-prune registry backup, 7 project\nentries): audit and prune filters return 0 rows. Lagging fixture\n(git-plugin project entry set to 2.70.0): 1 row each, naming user\n2.78.3.\n- Both recipes run from the branch's justfile against the live registry:\nexit 0. The live registry holds no project entries after the prune, so\nthis is a smoke run only.",
+          "timestamp": "2026-12-03T12:22:10+02:00",
+          "tree_id": "06ae5d0e4253f144c2a3c11979e8aa636d04e2fc",
+          "url": "https://github.com/laurigates/dotfiles/commit/7e1de6e7824aff85b03a7c66d5ffd4661fd14d3e"
+        },
+        "date": 1796293376461,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.09258195833333334,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0011934710000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010856312,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0086739178,
             "unit": "s"
           }
         ]
