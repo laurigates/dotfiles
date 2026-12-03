@@ -281,19 +281,6 @@ mise install
 mise upgrade aqua:kubernetes/kubernetes
 ```
 
-### From Makefile to mise
-
-```bash
-# Old: make lint
-mise run lint
-
-# Old: make setup
-mise run setup
-
-# Old: make update
-mise run update
-```
-
 ## 🎨 Shell Aliases
 
 Add these to your shell config for faster access:
@@ -324,27 +311,12 @@ alias mc='mise current'
 alias md='mise doctor'
 ```
 
-## 📊 Task Equivalency Table
-
-| Makefile | mise Command |
-|----------|-------------|
-| `make apply` | `mise run apply` |
-| `make status` | `mise run status` |
-| `make diff` | `mise run diff` |
-| `make lint` | `mise run lint` |
-| `make test` | `mise run test` |
-| `make setup` | `mise run setup` |
-| `make update` | `mise run update` |
-| `make clean` | `mise run clean` |
-| `make info` | `mise run info` |
-| `make dev` | `mise run dev` |
-
 ## 🔑 Key Concepts
 
 - **Tool**: A program or runtime (python, node, kubectl, ruff, etc.)
 - **Backend**: Source for tools (pipx, aqua, cargo, npm, etc.)
 - **Version**: Specific version of a tool (3.13, latest, stable)
-- **Task**: Automated script (replaces Makefile targets)
+- **Task**: Automated script; this repo's tasks are in the repo-root `.mise.toml` (`mise tasks`), and `just --list` shows the recipes that wrap them
 - **Environment**: Variables and PATH modifications
 - **Config**: `.mise.toml` or `config.toml` file with tool definitions
 - **Lockfile**: `mise.lock` - pins exact versions in a mise project (this repo commits none and pins exact versions in `.mise.toml` instead)

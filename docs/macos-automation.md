@@ -16,7 +16,6 @@ The dotfiles include comprehensive macOS settings automation that:
 |------|---------|
 | `run_onchange_macos-settings.sh.tmpl` | Main automation script (runs on changes) |
 | `macos-settings.toml` | Configuration file that triggers updates |
-| `.chezmoitasks.toml` | Legacy setup tasks (includes initial keyboard shortcuts) |
 
 ## Current Automated Settings
 
