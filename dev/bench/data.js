@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796300535319,
+  "lastUpdate": 1796304910427,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -7963,6 +7963,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0080224478,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "d24c2438151a84aaa58e55d3a5810367936a21cc",
+          "message": "fix(zsh): complete space-form module recipe arguments, hide private mods\n\n`just labels build <TAB>` offered nothing: build is not a module, and\njust's native completer does not resolve a space-form path (it returns\nno candidates for those words). The completer now resolves the module\npath from the dump, names the parameter for the current slot (the last\none again when variadic) and offers files, as the native completer does\nat a root recipe's argument. The native completer offers no parameter\nnames in any form, including `labels::build <TAB>`.\n\nA `[private] mod` still showed in the `modules` group because the dump\nhas no privacy marker for modules under just 1.59. The completer now\nkeeps only the modules `just --list` shows for that path, and keeps all\nof them when `--list` prints nothing usable.\n\nRefs #627",
+          "timestamp": "2026-12-03T15:34:21+02:00",
+          "tree_id": "4a8295a13a8516c9990f887129b9e7a44ebddba3",
+          "url": "https://github.com/laurigates/dotfiles/commit/d24c2438151a84aaa58e55d3a5810367936a21cc"
+        },
+        "date": 1796304909853,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.12854390100000002,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012689184,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010966092,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.014985412600000001,
             "unit": "s"
           }
         ]
