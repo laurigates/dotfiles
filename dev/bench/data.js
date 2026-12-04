@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796363559986,
+  "lastUpdate": 1796403269272,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8051,6 +8051,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0077288458,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8d2f1ce8277e8261ff2d4c1e1ea93ef808e3c483",
+          "message": "feat(claude): check the Chrome profile before acting in the browser (#694)\n\nAdds `chrome-profile <deviceId>` and a global rule requiring it before\nthe first Claude in Chrome action.\n\nSeveral Chrome profiles can run the extension, each signed into a\ndifferent account, and `list_connected_browsers` names them Browser 1\nand Browser 2 rather than by profile. A page cannot see its profile\neither: both profiles report the same Chrome version, screen and window.\nA Cloud Billing report opened in the personal profile was refused for\nthe FVH billing account.\n\n`chrome-profile` finds the one profile whose Claude extension storage\nholds the device ID and prints that profile's name and signed-in account\nfrom Chrome's `Local State`. It fails when the ID is in no profile or in\nseveral, and the rule then says to ask rather than guess.\n\nTested locally: both connected device IDs resolve to the right profiles\n(FVH, Personal), an unknown ID exits 1, an ID present in both stores\nexits 1 with the ambiguity message; shellcheck clean. Already applied on\nthis machine with `chezmoi apply --source <worktree>` for the two paths.",
+          "timestamp": "2026-12-04T18:53:27+02:00",
+          "tree_id": "8c8261d8fc5d6454f5b190f6011296aa45bef4a3",
+          "url": "https://github.com/laurigates/dotfiles/commit/8d2f1ce8277e8261ff2d4c1e1ea93ef808e3c483"
+        },
+        "date": 1796403268674,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.14683287200000003,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0015910804,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0013431044,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0112631616,
             "unit": "s"
           }
         ]
