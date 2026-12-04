@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# chrome-profile — which Chrome profile a Claude in Chrome device ID belongs to (read-only).
+#
+# Usage: chrome-profile <deviceId>
+#   deviceId: from the Claude in Chrome tool list_connected_browsers.
+#
+# Each Chrome profile with the Claude extension keeps its own device ID in the
+# extension's local storage. This finds the one profile folder whose store holds
+# the ID and prints that profile's display name and signed-in account from
+# Chrome's "Local State". Fails if the ID is in no profile or in more than one.
+#
+# Output: profile_dir=<folder>  name=<profile name>  account=<email>  (tab-separated)
+set -euo pipefail
+
+want="${1:?usage: chrome-profile <deviceId>}"
+EXT=fcoeoabgfenejglbffodgkkbkcdhcgfn
+case "$(uname -s)" in
+  Darwin) CHROME="$HOME/Library/Application Support/Google/Chrome" ;;
+  *)      CHROME="${XDG_CONFIG_HOME:-$HOME/.config}/google-chrome" ;;
+esac
+[ -f "$CHROME/Local State" ] || { echo "chrome-profile: no Chrome Local State under $CHROME" >&2; exit 1; }
+
+matches=()
+for store in "$CHROME"/*/"Local Extension Settings/$EXT"; do
+  [ -d "$store" ] || continue
+  if grep -rqaF "$want" "$store" 2>/dev/null; then
+    matches+=("$(basename "$(dirname "$(dirname "$store")")")")
+  fi
+done
+
+case "${#matches[@]}" in
+  0) echo "chrome-profile: $want not found in any profile's Claude extension store" >&2; exit 1 ;;
+  1) ;;
+  *) echo "chrome-profile: $want found in several profiles (${matches[*]}); cannot tell which" >&2; exit 1 ;;
+esac
+
+prof="${matches[0]}"
+jq -r --arg p "$prof" \
+  '.profile.info_cache[$p] | "profile_dir=\($p)\tname=\(.name)\taccount=\(.user_name // "")"' \
+  "$CHROME/Local State"
