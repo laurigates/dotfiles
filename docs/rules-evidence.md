@@ -123,3 +123,13 @@ browser sends. Each was answered with HTTP 200.
 > follow-ups; checked once against `main`, the real ones became one rollup
 > instead of 14 issues. The earlier "file every follow-up as an issue" rule
 > was the inflow this replaced.
+
+## browser-secret-handoff.md — clipboard handoff
+
+> 2026-12-04 (gitops, pfSense ACME token): a Cloudflare token created in the
+> Personal profile was moved into fnox by clicking the page's Copy button,
+> checking `pbpaste` by shape, and piping it into `fnox set`; the Cloudflare
+> verify endpoint then reported it `active`. Before that, a `find` call on the
+> reveal dialog returned the first ~40 characters of the token inside
+> accessibility labels, which is why step 3 forbids reading the dialog. The
+> bounding-rect locator in step 3 was not exercised in that session.
