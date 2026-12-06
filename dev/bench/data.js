@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796468343321,
+  "lastUpdate": 1796531074239,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8139,6 +8139,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0071307616,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2e1ee3264273e38c21744beb6abe63cf87f70f15",
+          "message": "feat(claude): move browser-created tokens into fnox via the clipboard (#695)\n\nAdds `browser-secret-handoff.md`: click the page's own Copy button,\ncheck `pbpaste` by shape, pipe into `fnox set` over stdin, clear the\nclipboard, verify with `fnox exec --redact`. Also states that `find`,\n`read_page`, `get_page_text` and screenshots of the reveal dialog return\nthe token.\n\nSibling of #694 (Chrome profile check), which this rule references;\nmerge #694 first or together.\n\nUnverified: the bounding-rect locator in step 3 was not exercised; the\nsession that produced this located the button with `find`, which leaked\na prefix.\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-06T04:23:52Z",
+          "tree_id": "e7cd3d850c02cedfa8b8223c2489b4f05b463b3c",
+          "url": "https://github.com/laurigates/dotfiles/commit/2e1ee3264273e38c21744beb6abe63cf87f70f15"
+        },
+        "date": 1796531073694,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.10474082933333334,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012193264,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010183232000000003,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0083188834,
             "unit": "s"
           }
         ]
