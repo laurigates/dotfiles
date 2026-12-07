@@ -4,7 +4,8 @@
 # without losing the others.
 #
 # codexbar and fnox are stubs on PATH; nothing reaches the network. The
-# codexbar stub answers from canned payloads keyed on --provider, records its
+# codexbar stub answers from canned payloads keyed on --provider (an error
+# payload and exit 3 for the provider named in STUB_FAIL), records its
 # environment so the OpenCode Go key injection can be checked, and exits 97 on
 # an unexpected provider.
 #
@@ -52,6 +53,9 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 printf '%s %s\n' "$provider" "${OPENCODE_API_KEY:-<unset>}" >>"$STUB_LOG"
+if [[ "$provider" == "${STUB_FAIL:-}" ]]; then
+  printf '{"provider":"%s","error":{"message":"not logged in"}}\n' "$provider"; exit 3
+fi
 case "$provider" in
   claude) cat <<'JSON'
 {"provider":"claude","usage":{"primary":{"usedPercent":28,"windowMinutes":300,"resetsAt":"2026-12-02T19:15:00Z"},"secondary":{"usedPercent":59.6,"windowMinutes":10080,"resetsAt":"2026-12-05T17:00:00Z"},"tertiary":null,"identity":{"loginMethod":"max"}}}
@@ -61,7 +65,6 @@ JSON
 [{"provider":"antigravity","usage":{"primary":{"usedPercent":10,"windowMinutes":10080,"resetsAt":"2026-12-07T00:00:00Z"}}}]
 JSON
   ;;
-  gemini) echo '{"provider":"gemini","error":{"message":"not logged in"}}'; exit 3 ;;
   opencodego) echo '{"provider":"opencodego","usage":{"primary":{"usedPercent":5,"windowMinutes":300,"resetsAt":null}}}' ;;
   *) exit 97 ;;
 esac
@@ -89,9 +92,9 @@ check "Rows: null tertiary is skipped" test "$(jq '[.[] | select(.provider=="cla
 check "Rows: array-wrapped payload accepted" jq -e '.[] | select(.provider=="antigravity" and .window=="weekly")' <<<"$out" >/dev/null
 
 # Error
-out="$("$SCRIPT" --json -p gemini -p claude)"; rc=$?
+out="$(STUB_FAIL=antigravity "$SCRIPT" --json -p antigravity -p claude)"; rc=$?
 check "Error: exit 1 when a provider fails" test "$rc" -eq 1
-check "Error: gemini error row carries the message" jq -e '.[] | select(.provider=="gemini" and .error=="not logged in")' <<<"$out" >/dev/null
+check "Error: antigravity error row carries the message" jq -e '.[] | select(.provider=="antigravity" and .error=="not logged in")' <<<"$out" >/dev/null
 check "Error: claude still reported" jq -e '.[] | select(.provider=="claude" and .window=="5h")' <<<"$out" >/dev/null
 
 # Key

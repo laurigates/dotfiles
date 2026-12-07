@@ -7,14 +7,12 @@
 #   ai-quota -p claude -p suno       # only the named providers
 #   ai-quota suno-import < usage.json  # save a Suno account-usage snapshot
 #
-# Providers: claude, antigravity, gemini, opencodego (read live through the
+# Providers: claude, antigravity, opencodego (read live through the
 # CodexBar CLI, `codexbar usage --format json`) and suno (read from a snapshot
 # file, see below).
 #
 #   claude       Claude subscription 5-hour and weekly windows (Claude Code OAuth)
 #   antigravity  Personal Google AI Pro, through the local agy/Antigravity probe
-#   gemini       Gemini CLI / Code Assist quota of the account in ~/.gemini
-#                (the FVH Workspace account; consumer accounts lost CLI OAuth)
 #   opencodego   OpenCode Go rolling/weekly/monthly; needs OPENCODE_API_KEY,
 #                read from fnox when not exported
 #   suno         Suno has no local API this script can call. A Claude session
@@ -30,7 +28,7 @@
 
 set -euo pipefail
 
-ALL_PROVIDERS=(claude antigravity gemini opencodego suno)
+ALL_PROVIDERS=(claude antigravity opencodego suno)
 CACHE_DIR="${AI_QUOTA_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/ai-quota}"
 SUNO_SNAPSHOT="$CACHE_DIR/suno.json"
 CODEXBAR="${AI_QUOTA_CODEXBAR:-codexbar}"
