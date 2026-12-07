@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796553496279,
+  "lastUpdate": 1796634074842,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8227,6 +8227,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0074387776,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "13b619044f7eecbee4b898caa0f647d82ba0703a",
+          "message": "fix(scripts): delete an empty token file instead of failing the fnox migration (#699)\n\n## What\n\n`2026-11-26-move-api-tokens-to-fnox` now deletes `~/.api_tokens` and\nsucceeds when the file is empty. A non-empty file goes through\n`scripts/migrate-api-tokens-to-fnox.sh` as before.\n\n## Why\n\nOn a machine whose `~/.api_tokens` was 0 bytes, `just migrate` failed:\n\n```\n=== STEP 1: ~/.api_tokens -> keychain\nERROR: no assignments found in ~/.api_tokens\n   ✗ error: apply failed; not recorded\n```\n\n`migration_check` uses `found_paths`, which only tests whether the file\nexists. The script then `die`s when it finds no assignments. The runner\nrecords nothing on failure, so the migration came back on every `chezmoi\nupdate`. An empty file holds no tokens, so there is nothing to store and\nnothing to rotate.\n\n## Tests\n\n- `bash tests/test-migrations.sh`: PASS, 64 assertions. Two new ones: an\nempty file is removed and apply exits 0, and check exits 1 afterwards.\n- Teeth check: with the pre-fix migration file (`git show HEAD:…`),\nexactly those two assertions fail (`FAIL: 2 of 64`).\n- `shellcheck` on both files: exit 0.\n\nRefs #649",
+          "timestamp": "2026-12-07T09:00:33Z",
+          "tree_id": "ae14dfaf239b5fdf856c2fb43366b8193ed3b427",
+          "url": "https://github.com/laurigates/dotfiles/commit/13b619044f7eecbee4b898caa0f647d82ba0703a"
+        },
+        "date": 1796634074442,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.10205254100000001,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0010464532,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010022181999999999,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0083302286,
             "unit": "s"
           }
         ]
