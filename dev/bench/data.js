@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796634074842,
+  "lastUpdate": 1796667895670,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8271,6 +8271,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0083302286,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "ddad7225b1a43c6c49a693129cdb4cc258cfb0f1",
+          "message": "chore(mise): remove the deprecated Gemini CLI\n\n~/.gemini stays: Antigravity keeps its state and the GEMINI.md rules symlink there.\n\nRefs #682",
+          "timestamp": "2026-12-07T20:24:08+02:00",
+          "tree_id": "fb4214a0ce51568a3b7664b7b3232b44e56ae5e4",
+          "url": "https://github.com/laurigates/dotfiles/commit/ddad7225b1a43c6c49a693129cdb4cc258cfb0f1"
+        },
+        "date": 1796667895166,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.10736847833333334,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0013241980000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.001112427,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0090997312,
             "unit": "s"
           }
         ]
