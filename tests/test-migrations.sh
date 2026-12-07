@@ -325,6 +325,11 @@ echo 'export X=1' >"$HOME/.api_tokens"
 mig "$id" check >/dev/null; rc=$?
 check "$id: check 0 while ~/.api_tokens exists" '[ $rc -eq 0 ]'
 rm -f "$HOME/.api_tokens"
+: >"$HOME/.api_tokens"
+mig "$id" apply >/dev/null 2>&1; rc=$?
+check "$id: an empty ~/.api_tokens is removed and apply succeeds" '[ $rc -eq 0 ] && [ ! -e "$HOME/.api_tokens" ]'
+mig "$id" check >/dev/null; rc=$?
+check "$id: check 1 after the empty file is removed" '[ $rc -ne 0 ]'
 
 echo
 if [ "$failures" -gt 0 ]; then

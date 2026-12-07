@@ -22,6 +22,12 @@ migration_check() { found_paths "$HOME/.api_tokens"; }
 
 migration_apply() {
     present "$HOME/.api_tokens" || return 0
+    # An empty file holds no tokens: nothing to store, nothing to rotate.
+    if [ ! -s "$HOME/.api_tokens" ]; then
+        rm -f "$HOME/.api_tokens"
+        echo "✓ removed ~/.api_tokens (empty, no tokens to move)"
+        return 0
+    fi
     bash "$SCRIPT"
     cat <<'EOF'
 Remaining by hand (laurigates/dotfiles#649):
