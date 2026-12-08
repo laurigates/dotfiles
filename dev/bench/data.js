@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796668468095,
+  "lastUpdate": 1796731238885,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8359,6 +8359,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.009566781,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0d7208b87e8ddb910fd2b6500b4f3add36990b38",
+          "message": "docs(rules): post small review changes as suggested changes (#703)\n\n## What\n\nAdds `exact_dot_claude/exact_rules/review-suggested-changes.md`: a\nreview of someone else's PR that asks for a small, self-contained change\nposts it as a GitHub suggestion block in one `gh api` review, so the\nauthor applies it with the Commit suggestion button.\n\n## Why\n\nUsed on ForumViriumHelsinki/infrastructure#2856 on 2026-12-08. The\nGitHub MCP review tools returned 401 there; the `gh api` route worked.\nThe rule records the limit that only lines in the PR diff can carry a\ncomment.\n\n## Validation\n\nPre-commit passed, including the context budget check (always-loaded\ntotal 65021 of 74653 bytes before this file).",
+          "timestamp": "2026-12-08T13:59:55+02:00",
+          "tree_id": "e546b262bec4e9fad1d4d71376556678e2e7f95e",
+          "url": "https://github.com/laurigates/dotfiles/commit/0d7208b87e8ddb910fd2b6500b4f3add36990b38"
+        },
+        "date": 1796731238521,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.11371756966666667,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0013190536000000001,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0011133914,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0097333506,
             "unit": "s"
           }
         ]
