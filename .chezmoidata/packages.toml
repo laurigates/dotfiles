@@ -127,9 +127,11 @@
 [packages.profiles.services]
   brew = [
     { name = "mosquitto", pkg = "mosquitto", desc = "MQTT message broker" },
-    { name = "ollama",    pkg = "ollama",    desc = "Local LLM runner" },
   ]
   brew_darwin = [
+    # Linux installs ollama from the release tarball via mise (CUDA runners);
+    # the Linux formula ships CPU-only libggml.
+    { name = "ollama",        pkg = "ollama",        desc = "Local LLM runner" },
     { name = "lldpd",         pkg = "lldpd",         desc = "LLDP daemon", restart = "changed" },
     { name = "postgresql@16", pkg = "postgresql@16",  desc = "PostgreSQL 16 database" },
   ]
