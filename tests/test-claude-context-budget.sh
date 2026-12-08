@@ -226,7 +226,20 @@ GLOBAL_CLAUDE_MD="exact_dot_claude/CLAUDE.md"
 # The budget moves by the measured change only; the remaining margin is
 # unchanged at 20,199 bytes (additions since the 2026-11-11 entry had taken
 # it down from 21,769).
-TOTAL_BUDGET_BYTES=74653
+#
+# 2026-12-08 → 71,701 (RATCHET DOWN, -2,952). The 2026-12-08 context diet
+# promoted browser-secret-handoff.md (agent-patterns-plugin:
+# browser-secret-handoff) and capture-the-real-web-request.md (api-plugin:
+# web-form-replay) to skills; each rule keeps a pointer stub with its
+# invariant. Measured on disk in a worktree off origin/main at 000501a:
+#
+#   before the change                    = 63,433
+#   after  the change (-2,952)           = 60,481
+#
+# The budget moves by the measured change only; the remaining margin is
+# unchanged at 11,220 bytes (additions since the 2026-11-24 entry had taken
+# it down from 20,199).
+TOTAL_BUDGET_BYTES=71701
 # Largest unconditional rule at introduction: 8,758 bytes.
 PER_FILE_CAP_BYTES=10000
 # Above this share of TOTAL_BUDGET_BYTES the run passes with a WARN line.
