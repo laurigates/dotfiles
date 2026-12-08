@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796743858469,
+  "lastUpdate": 1796745119024,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8447,6 +8447,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0113690908,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f147180bc2eab5f7ad44329893e5fc044aaee45d",
+          "message": "feat(mise): install ollama on Linux from the official release tarball (#701)\n\n## What\n\nDeclares `ollama = \"latest\"` in the global mise config on Linux only.\n\n## Why\n\nThe Linux `ollama.service` runs the official release tarball because it\ncarries the CUDA runners; the Homebrew formula on Linux ships CPU-only\n`libggml`. Until now that tarball was unpacked by hand, with nothing\ntracking upgrades. mise's `aqua:ollama/ollama` backend installs the same\n`ollama-linux-amd64.tar.zst` with checksum verification against the\nrelease's `sha256sum.txt`.\n\nDeclaring it also keeps `mise prune` from removing the version the\nservice runs: an undeclared install is pruned like any other untracked\nversion.\n\nmacOS keeps the Homebrew formula in `.chezmoidata/packages.toml`.\n\n## Verification\n\n- `mise install ollama@0.40.21`: exit 0. `lib/ollama/cuda_v12/` and\n`lib/ollama/cuda_v13/` each contain `libggml-cuda.so`, the same layout\nas the hand-installed tarball.\n- Template rendered with `chezmoi execute-template` parses as TOML with\n`ollama` under `[tools]`.\n- `tests/test-mise-tasks.sh` (47 passed, 8 skipped) and\n`tests/test-ci-pins.sh`: exit 0.\n\nThe systemd unit that points at\n`~/.local/share/mise/installs/ollama/latest/` lives in `/etc` and is not\nmanaged by this repo.\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T15:51:05Z",
+          "tree_id": "2ab5d618da0f62b667831f098f337c60f5d60a6f",
+          "url": "https://github.com/laurigates/dotfiles/commit/f147180bc2eab5f7ad44329893e5fc044aaee45d"
+        },
+        "date": 1796745118282,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.10814639433333334,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.001323406,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0011041842,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.009195625600000002,
             "unit": "s"
           }
         ]
