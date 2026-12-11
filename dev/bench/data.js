@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796745119024,
+  "lastUpdate": 1796993046329,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8491,6 +8491,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.009195625600000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "7adb51febcce74aa2e5f8b8685003b028fb22807",
+          "message": "test(claude): ratchet the context budget down by the 2026-12-08 diet\n\nTOTAL_BUDGET_BYTES 74,653 -> 71,701, the measured -2,952 from the two\nrule promotions; the 11,220-byte margin is unchanged.",
+          "timestamp": "2026-12-11T14:43:06+02:00",
+          "tree_id": "52555353b00f0fb0abe6f675b4e15f0e32b847ba",
+          "url": "https://github.com/laurigates/dotfiles/commit/7adb51febcce74aa2e5f8b8685003b028fb22807"
+        },
+        "date": 1796993046003,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.13538133100000002,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0015408352000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0013432496000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.012210321400000002,
             "unit": "s"
           }
         ]
