@@ -17,3 +17,6 @@ https://www\.st\.com/.*
 
 # date-fns.org occasionally returns 509 errors from CI runners
 https://date-fns\.org/.*
+
+# chadd.org returns 403 to automated clients (bot protection, 2026-12-12)
+https://chadd\.org/.*
