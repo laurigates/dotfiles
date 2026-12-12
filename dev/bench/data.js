@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796993046329,
+  "lastUpdate": 1797066200179,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8535,6 +8535,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.012210321400000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b61b186b34bb59b0b6835fbf9468d66a44a97633",
+          "message": "feat(claude): prune stale user-scope MCP servers with a dry-run recipe (#705)\n\nExisting machines keep user-scope MCP entries in ~/.claude.json that fail\nto start on every session (podio-mcp, vectorcode, zen-mcp-server,\ngraphiti-memory on the Linux workstation). Nothing reconciled them.\n\nclaude-mcp-user-prune lists each user-scope server as KEEP or REMOVE and,\nwith --apply, removes the REMOVE set through `claude mcp remove --scope\nuser`. The intended set is remote servers only (http/sse, or a url with no\ntype or command; not localhost), recorded in ADR-0008; --keep NAME keeps\nanother. `just -g mcp-user-prune` wraps it. Runs on macOS bash 3.2.\n\nAlso excludes chadd.org from the link check: it answers 403 to link\ncheckers.\n\nCloses #646\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JkCD9DKEwa1R7NTS1dQBdX",
+          "timestamp": "2026-12-12T09:01:53Z",
+          "tree_id": "db902ec01096e242aa710ab502b931ed0ebb975c",
+          "url": "https://github.com/laurigates/dotfiles/commit/b61b186b34bb59b0b6835fbf9468d66a44a97633"
+        },
+        "date": 1797066199726,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.089975521,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012448318,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010182714,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0088178806,
             "unit": "s"
           }
         ]
