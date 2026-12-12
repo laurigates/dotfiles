@@ -2,8 +2,8 @@
 # claude-mcp-user-prune: remove user-scope MCP servers that ADR-0008 does not
 # intend, from ~/.claude.json (#646).
 #
-# Intended user-scope set: remote servers only (`type` http or sse, URL not on
-# localhost), which carry no local process to fail. Everything else belongs in
+# Intended user-scope set: remote servers only (`type` http or sse, or a `url`
+# with no `type` and no `command`; URL not on localhost), which carry no local process to fail. Everything else belongs in
 # a project's .mcp.json. --keep NAME keeps another server; repeat it.
 #
 # Usage:
@@ -52,7 +52,7 @@ keep_json="$(printf '%s\n' "${keep[@]+"${keep[@]}"}" | jq -R . | jq -sc 'map(sel
 plan="$(jq -r --argjson keep "$keep_json" '
   (.mcpServers // {}) | to_entries[]
   | .key as $n | .value as $v
-  | ($v.type // "stdio") as $t
+  | ($v.type // (if ($v.url != null and $v.command == null) then "http" else "stdio" end)) as $t
   | ($t == "http" or $t == "sse") as $remote
   | (($v.url // "") | test("^[a-z]+://(localhost|127\\.|\\[::1\\]|0\\.0\\.0\\.0)")) as $local
   | (if ($keep | index($n)) != null then "KEEP"
@@ -68,7 +68,11 @@ fi
 
 printf '%s\n' "$plan" | awk -F'\t' '{ printf "%-7s %-24s %s\n", $1, $2, $3 }'
 
-mapfile -t remove < <(printf '%s\n' "$plan" | awk -F'\t' '$1 == "REMOVE" { print $2 }')
+# A read loop, not mapfile: macOS /usr/bin/bash is 3.2.
+remove=()
+while IFS= read -r name; do
+    remove+=("$name")
+done < <(printf '%s\n' "$plan" | awk -F'\t' '$1 == "REMOVE" { print $2 }')
 
 if ((${#remove[@]} == 0)); then
     echo "Nothing to remove."
