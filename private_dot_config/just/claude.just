@@ -46,6 +46,13 @@ mcp-chrome-devtools:
 [group: "claude"]
 claude-setup: mcp-sentry mcp-github mcp-context7 mcp-playwright mcp-sequential-thinking mcp-chrome-devtools
 
+# Prune user-scope MCP servers in ~/.claude.json to the remote ones (ADR-0008, #646).
+# Dry run by default; `just -g mcp-user-prune --apply` removes. Close other
+# Claude Code sessions first. `--keep NAME` keeps another server.
+[group: "claude"]
+mcp-user-prune *args:
+    claude-mcp-user-prune {{args}}
+
 # Audit Claude Code settings files for hygiene issues
 [group: "claude"]
 settings-audit:

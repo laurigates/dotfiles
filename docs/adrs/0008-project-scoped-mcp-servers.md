@@ -2,7 +2,7 @@
 id: ADR-0008
 status: Accepted
 created: 2025-12-13
-modified: 2026-11-27
+modified: 2026-12-12
 ---
 
 # ADR-0008: Project-Scoped MCP Servers
@@ -192,6 +192,12 @@ Servers requiring API tokens reference environment variables:
 2. Create `.mcp.json` with only needed servers
 3. Remove servers from `~/.claude/settings.json` (optional)
 4. Commit `.mcp.json` to git
+
+**Intended user-scope set (2026-12, #646):** remote servers only (`type` http
+or sse, URL not on localhost), which carry no local process that can fail to
+start. Everything else is removed from `~/.claude.json` `.mcpServers` on
+existing machines with `just -g mcp-user-prune` (dry run) and then
+`just -g mcp-user-prune --apply`, which calls `claude-mcp-user-prune`.
 
 ### Server Selection Guide
 

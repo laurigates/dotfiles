@@ -92,6 +92,8 @@ Example configuration:
 
 **Installing servers into a project**: run the `/configure-mcp` command for interactive, project-scoped selection — it writes the chosen servers to that project's `.mcp.json`.
 
+**Pruning user scope on an existing machine**: `~/.claude.json` keeps whatever was once added with `-s user`. `just -g mcp-user-prune` lists each user-scope server as KEEP (remote http/sse, not localhost) or REMOVE, and `--apply` removes the REMOVE set; close other Claude Code sessions first (ADR-0008, #646).
+
 **Removing servers** (WARNING: disrupts active Claude sessions):
 
 ```bash
