@@ -43,7 +43,7 @@ permissions:
 
 jobs:
   issue-labels:
-    uses: laurigates/.github/.github/workflows/reusable-issue-labels.yml@main
+    uses: laurigates/.github/.github/workflows/reusable-issue-labels.yml@5f12293dd150c59a3f7fb19eed2945c5a9c18e47 # main
     with:
       mode: ${{ inputs.mode || 'audit' }}
       dry-run: ${{ inputs.dry-run || false }}

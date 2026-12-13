@@ -12,7 +12,7 @@ on:
 
 jobs:
   opencode-review:
-    uses: laurigates/.github/.github/workflows/reusable-opencode-review.yml@b242a4fa247f55d5f41f0d996fd810f0eaa92e2b # main
+    uses: laurigates/.github/.github/workflows/reusable-opencode-review.yml@5f12293dd150c59a3f7fb19eed2945c5a9c18e47 # main
     # The scopes the reusable workflow declares, granted explicitly so they do
     # not depend on this repo's default workflow permissions.
     permissions:

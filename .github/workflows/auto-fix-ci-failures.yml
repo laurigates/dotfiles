@@ -30,7 +30,7 @@ jobs:
       (github.event.workflow_run.actor.type != 'Bot' ||
        github.event.workflow_run.actor.login == 'claude[bot]' ||
        github.event.workflow_run.actor.login == 'claude')
-    uses: laurigates/.github/.github/workflows/reusable-auto-fix.yml@dbc1c7f628d547f1d327afcb26a8a62433ffd8b0 # main
+    uses: laurigates/.github/.github/workflows/reusable-auto-fix.yml@5f12293dd150c59a3f7fb19eed2945c5a9c18e47 # main
     with:
       branch: ${{ github.event.workflow_run.head_branch }}
       run_id: "${{ github.event.workflow_run.id }}"
