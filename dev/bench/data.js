@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797178433066,
+  "lastUpdate": 1797256559128,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8711,6 +8711,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.013454866800000001,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "5f2c3f025162fc2fa7e31386e0613c0853cd5610",
+          "message": "fix(migrations): rewrite only the hook types that are pre-commit shims\n\nprek install --force and init-template-dir wrote both pre-commit and\ncommit-msg whenever either was a pre-commit shim, so a hand-written\nsibling hook was replaced. apply now passes `-t <type>` only for the\nhooks that carry pre-commit's marker. The test stub honours -t, and a new\ncase keeps a hand-written commit-msg beside a replaced pre-commit shim.\nChecked against the real prek 0.6.1 too.\n\nRefs #712\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JkCD9CVAyJBSUMN1d2AKno",
+          "timestamp": "2026-12-14T15:55:14+02:00",
+          "tree_id": "a9b0d875cc7f6328b14bd156c978d09131342a1c",
+          "url": "https://github.com/laurigates/dotfiles/commit/5f2c3f025162fc2fa7e31386e0613c0853cd5610"
+        },
+        "date": 1797256558831,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.112609484,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012858064000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010998549999999998,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.012497006799999998,
             "unit": "s"
           }
         ]
