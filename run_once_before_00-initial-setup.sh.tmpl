@@ -1,6 +1,6 @@
 #!/bin/bash
 # Initial system setup - runs once before applying dotfiles
-# This script configures git, installs pre-commit hooks, sets up neovim, and initializes brew
+# This script configures git, installs git hooks (prek, else pre-commit), sets up neovim, and initializes brew
 
 set -euo pipefail
 
@@ -33,31 +33,49 @@ git config --global log.date iso
 git config --global help.autocorrect 20
 git config --global status.showStash true
 
-# Install pre-commit hooks (if pre-commit is available)
-if command -v pre-commit &> /dev/null; then
+# Install the git hooks for .pre-commit-config.yaml. prek runs that config
+# unchanged and is preferred; pre-commit is the fallback while both are
+# installed (prek pilot).
+hook_runner=""
+if command -v prek &> /dev/null; then
+    hook_runner=prek
+elif command -v pre-commit &> /dev/null; then
+    hook_runner=pre-commit
+fi
+
+if [ -n "$hook_runner" ]; then
     # pre-commit refuses to install when core.hooksPath is set, and with
     # `set -e` that failure aborts the entire chezmoi apply. Skip the
     # per-repo install in that case — hooks are managed via the configured
     # hooks path (or the git template dir below for fresh clones).
     if git -C "{{ .chezmoi.sourceDir }}" config --get core.hooksPath > /dev/null; then
-        echo "Skipping pre-commit install: core.hooksPath is set for {{ .chezmoi.sourceDir }}"
+        echo "Skipping $hook_runner install: core.hooksPath is set for {{ .chezmoi.sourceDir }}"
         echo "hint: git -C {{ .chezmoi.sourceDir }} config --unset-all core.hooksPath"
+    elif [ "$hook_runner" = prek ]; then
+        echo "Installing git hooks with prek..."
+        # --git-dir names the hooks directory, so the shims land in .git/hooks
+        # and --force replaces any pre-commit shims there.
+        (cd "{{ .chezmoi.sourceDir }}" && prek install --force --prepare-hooks --git-dir "$(git rev-parse --absolute-git-dir)")
     else
-        echo "Installing pre-commit hooks..."
+        echo "Installing git hooks with pre-commit..."
         (cd "{{ .chezmoi.sourceDir }}" && pre-commit install --install-hooks)
     fi
 
-    # Auto-install pre-commit into EVERY future `git clone` / `git init` via
-    # git's template directory, so we never have to remember `pre-commit install`
-    # per repo. pre-commit's templatedir hooks no-op gracefully in repos that
-    # have no .pre-commit-config.yaml, so this is safe to apply globally.
+    # Auto-install the hook shims into EVERY future `git clone` / `git init`
+    # via git's template directory, so we never have to remember an install
+    # per repo. The shims no-op gracefully in repos that have no
+    # .pre-commit-config.yaml, so this is safe to apply globally.
     git_template_dir="${XDG_CONFIG_HOME:-$HOME/.config}/git/template"
-    echo "Configuring git template dir for auto pre-commit install: $git_template_dir"
-    pre-commit init-templatedir "$git_template_dir" -t pre-commit -t commit-msg
+    echo "Configuring git template dir for auto $hook_runner install: $git_template_dir"
+    if [ "$hook_runner" = prek ]; then
+        prek util init-template-dir "$git_template_dir" -t pre-commit -t commit-msg
+    else
+        pre-commit init-templatedir "$git_template_dir" -t pre-commit -t commit-msg
+    fi
     git config --global init.templateDir "$git_template_dir"
 else
-    echo "Skipping pre-commit hooks installation (pre-commit not installed yet)"
-    echo "Run 'chezmoi apply' again after installing pre-commit to set up hooks"
+    echo "Skipping pre-commit hooks installation (neither prek nor pre-commit is installed yet)"
+    echo "Run 'chezmoi apply' again after installing prek to set up hooks"
 fi
 
 # Install neovim plugins (if nvim is available)

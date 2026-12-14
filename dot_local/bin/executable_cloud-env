@@ -28,7 +28,7 @@ SETTINGS="${HOME}/.claude/settings.json"
 # Space-separated; overridable so the test suite can avoid network installers.
 # zsh, shellcheck and column are what the zsh test suites and lint:shell need;
 # the cloud image ships none of them (#619).
-REQUIRED_COMMANDS="${CLOUD_ENV_REQUIRED_COMMANDS:-jq gh uv uvx just mise pre-commit zsh shellcheck column}"
+REQUIRED_COMMANDS="${CLOUD_ENV_REQUIRED_COMMANDS:-jq gh uv uvx just mise prek pre-commit zsh shellcheck column}"
 
 export PATH="${HOME}/.local/bin:${HOME}/.local/share/mise/shims:${PATH}"
 
@@ -88,6 +88,7 @@ install_command() {
     shellcheck) uv tool install shellcheck-py ;;
     uv|uvx)     curl -LsSf https://astral.sh/uv/install.sh | sh ;;
     just)       uv tool install rust-just ;;
+    prek)       uv tool install prek ;;
     pre-commit) uv tool install pre-commit ;;
     # Same release as jdx/mise-action in the workflows; tests/test-ci-pins.sh
     # (check D) fails when they diverge.

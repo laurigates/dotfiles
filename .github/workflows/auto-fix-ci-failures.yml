@@ -46,6 +46,6 @@ jobs:
       # failure, and fixing one means re-running the linter to confirm — hence
       # the linters, and chezmoi for source-tree validation. No
       # additional_permissions here: the reusable workflow adds actions: read.
-      additional_allowed_tools: 'Bash(pre-commit *),Bash(actionlint *),Bash(shellcheck *),Bash(luacheck *),Bash(gitleaks *),Bash(chezmoi diff *),Bash(chezmoi status *),Bash(mise run lint*)'
+      additional_allowed_tools: 'Bash(prek *),Bash(pre-commit *),Bash(actionlint *),Bash(shellcheck *),Bash(luacheck *),Bash(gitleaks *),Bash(chezmoi diff *),Bash(chezmoi status *),Bash(mise run lint*)'
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
