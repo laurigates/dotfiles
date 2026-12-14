@@ -45,16 +45,32 @@ migration_check() {
     return $rc
 }
 
+# shim_types <hooks dir>: `-t <type>` for each hook that is a pre-commit
+# shim. prek rewrites only the types it is given, so a hand-written sibling
+# hook stays as it is.
+shim_types() {
+    local h
+    for h in pre-commit commit-msg; do
+        if not_prek "$1/$h"; then printf -- '-t\n%s\n' "$h"; fi
+    done
+}
+
 migration_apply() {
     command -v prek >/dev/null 2>&1 || return 0
-    local d
-    if d=$(src_hooks) && { not_prek "$d/pre-commit" || not_prek "$d/commit-msg"; }; then
-        if prek -C "$src" install --force --git-dir "$src/.git"; then ok "prek hooks in $(tildify "$src")"
-        else err "prek install failed in $(tildify "$src")"; return 1; fi
+    local d t types=()
+    if d=$(src_hooks); then
+        types=(); while IFS= read -r t; do types+=("$t"); done < <(shim_types "$d")
+        if [ "${#types[@]}" -gt 0 ]; then
+            if prek -C "$src" install --force --git-dir "$src/.git" "${types[@]}"; then ok "prek hooks in $(tildify "$src")"
+            else err "prek install failed in $(tildify "$src")"; return 1; fi
+        fi
     fi
-    if d=$(template_hooks) && { not_prek "$d/pre-commit" || not_prek "$d/commit-msg"; }; then
-        if prek util init-template-dir "${d%/hooks}" -t pre-commit -t commit-msg; then ok "prek shims in $(tildify "${d%/hooks}")"
-        else err "prek util init-template-dir failed for $(tildify "${d%/hooks}")"; return 1; fi
+    if d=$(template_hooks); then
+        types=(); while IFS= read -r t; do types+=("$t"); done < <(shim_types "$d")
+        if [ "${#types[@]}" -gt 0 ]; then
+            if prek util init-template-dir "${d%/hooks}" "${types[@]}"; then ok "prek shims in $(tildify "${d%/hooks}")"
+            else err "prek util init-template-dir failed for $(tildify "${d%/hooks}")"; return 1; fi
+        fi
     fi
 }
 
