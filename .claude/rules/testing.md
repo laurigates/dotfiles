@@ -18,7 +18,7 @@
 
 A claude.ai cloud session runs only what is on disk. `cloud-env bootstrap`
 installs `zsh`, `shellcheck` and `column`, so the zsh suites, `tests/*.sh` and
-plain `shellcheck` run there. `mise run lint` and `pre-commit` download tools
+plain `shellcheck` run there. `mise run lint` and `prek`/`pre-commit` download tools
 from the GitHub API, which the session's repository scope answers with 403, so
 they do not run; CI is their first run, and the report says they were not run
 (#619).
@@ -30,7 +30,7 @@ they do not run; CI is their first run, and the report says they were not run
 - GitHub Actions: actionlint
 - Lua formatting: stylua with `.stylua.toml`
 - Secrets: gitleaks with `.gitleaks.toml`
-- Pre-commit: `pre-commit run --all-files`
+- Pre-commit hooks: `prek run --all-files` (CI runs prek; `pre-commit run --all-files` reads the same config)
 
 ## Coverage Expectations
 

@@ -87,7 +87,7 @@ description = "Regression test: interactive-shell lookup order (PATH mise > brew
 run = "tests/test-shell-precedence.sh"
 
 [tasks."test:ci-pins"]
-description = "Regression test: CI toolchain pins (no branch-ref actions, chezmoi only from .mise.toml, mise-action version pinned, Python/bun/pre-commit/Claude Code CLI exact)"
+description = "Regression test: CI toolchain pins (no branch-ref actions, chezmoi only from .mise.toml, mise-action version pinned, Python/bun/prek/pre-commit/Claude Code CLI exact)"
 run = "tests/test-ci-pins.sh --self-test && tests/test-ci-pins.sh"
 
 [tasks."test:cloud-env"]
