@@ -1,9 +1,9 @@
 {
-  "format_version": "3.4.0",
+  "format_version": "3.5.0",
   "created_at": "2026-04-07T00:00:00Z",
-  "updated_at": "2026-11-11T09:34:45Z",
+  "updated_at": "2026-12-14T05:57:43Z",
   "created_by": {
-    "blueprint_plugin": "3.2.0"
+    "blueprint_plugin": "3.52.7"
   },
   "upgrade_history": [
     {
@@ -23,6 +23,14 @@
         "Added automation block (autonomy_level, interaction_mode, work_orders)",
         "task_registry auto_run/schedule contract now executed by blueprint-autorun"
       ]
+    },
+    {
+      "from": "3.4.0",
+      "to": "3.5.0",
+      "date": "2026-12-14T05:57:43Z",
+      "changes": [
+        "id_registry maintained by one engine (blueprint-autorun.sh --registry-reconcile)"
+      ]
     }
   ],
   "project": {
@@ -41,7 +49,6 @@
     "has_adrs": true,
     "has_prps": true,
     "has_work_orders": true,
-    "has_ai_docs": false,
     "has_modular_rules": true,
     "has_feature_tracker": false,
     "has_document_detection": true,
@@ -174,144 +181,175 @@
         "title": "Dotfiles — Product Requirements Document",
         "github_issues": [],
         "created": "2026-04-07",
-        "status": "Draft"
+        "status": "Draft",
+        "relates_to": []
       },
       "PRP-001": {
         "path": "docs/prps/fish-shell-migration.md",
         "title": "Fish Shell Migration",
         "github_issues": [],
-        "created": "2026-04-08"
+        "created": "2026-04-08",
+        "status": "draft",
+        "relates_to": [
+          "PRD-001"
+        ]
       },
       "PRP-002": {
         "path": "docs/prps/nixos-implementation.md",
         "title": "NixOS Implementation",
         "github_issues": [],
-        "created": "2026-04-08"
+        "created": "2026-04-08",
+        "status": "draft",
+        "relates_to": [
+          "PRD-001",
+          "ADR-0013"
+        ]
       },
       "PRP-003": {
         "path": "docs/prps/sketchybar-integration.md",
         "title": "Sketchybar macOS Integration",
         "github_issues": [],
-        "created": "2026-04-08"
+        "created": "2026-04-08",
+        "status": "draft",
+        "relates_to": [
+          "PRD-001"
+        ]
       },
       "ADR-0001": {
         "path": "docs/adrs/0001-chezmoi-exact-directory-strategy.md",
         "title": "Chezmoi exact_ Directory Strategy for Claude Code Configuration",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0002": {
         "path": "docs/adrs/0002-unified-tool-version-management-mise.md",
         "title": "Unified Tool Version Management with Mise",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted (Migration In Progress; lockfile not adopted)"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0003": {
         "path": "docs/adrs/0003-skill-activation-trigger-keywords.md",
         "title": "Skill Activation via Trigger Keywords",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0004": {
         "path": "docs/adrs/0004-subagent-first-delegation-strategy.md",
         "title": "Subagent-First Delegation Strategy",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0005": {
         "path": "docs/adrs/0005-namespace-based-command-organization.md",
         "title": "Namespace-Based Command Organization",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Superseded"
+        "status": "Superseded",
+        "relates_to": []
       },
       "ADR-0006": {
         "path": "docs/adrs/0006-documentation-first-development.md",
         "title": "Documentation-First Development",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0007": {
         "path": "docs/adrs/0007-layered-knowledge-distribution.md",
         "title": "Layered Knowledge Distribution (CLAUDE.md Architecture)",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0008": {
         "path": "docs/adrs/0008-project-scoped-mcp-servers.md",
         "title": "Project-Scoped MCP Servers",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0009": {
         "path": "docs/adrs/0009-conventional-commits-release-please.md",
         "title": "Conventional Commits and Release-Please Automation",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0010": {
         "path": "docs/adrs/0010-tiered-test-execution.md",
         "title": "Tiered Test Execution with Specialized Agents",
         "github_issues": [],
         "created": "2025-12-13",
-        "status": "Accepted (command syntax superseded)"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0011": {
         "path": "docs/adrs/0011-claude-rules-migration.md",
         "title": "Migration to Claude Code Rules System",
         "github_issues": [],
         "created": "2025-12-14",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0012": {
         "path": "docs/adrs/0012-justfile-command-runner.md",
         "title": "Justfile Command Runner",
         "github_issues": [],
         "created": "2025-12-16",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0013": {
         "path": "docs/adrs/0013-nixos-declarative-system-configuration.md",
         "title": "NixOS Configuration for Declarative System Management",
         "github_issues": [],
         "created": "2025-12-24",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0014": {
         "path": "docs/adrs/0014-profile-based-package-registry.md",
         "title": "Profile-Based Package Registry",
         "github_issues": [],
         "created": "2026-04-08",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0015": {
         "path": "docs/adrs/0015-gitleaks-secret-detection.md",
         "title": "Gitleaks for Secret Detection",
         "github_issues": [],
         "created": "2026-04-08",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0016": {
         "path": "docs/adrs/0016-shell-completion-auto-generation.md",
         "title": "Shell Completion Auto-Generation Pattern",
         "github_issues": [],
         "created": "2026-04-08",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0017": {
         "path": "docs/adrs/0017-ci-platform-coverage.md",
         "title": "CI Platform Coverage — Test macOS and Ubuntu",
         "github_issues": [],
         "created": "2026-08-19",
-        "status": "Accepted"
+        "status": "Accepted",
+        "relates_to": []
       },
       "ADR-0018": {
         "path": "docs/adrs/0018-always-loaded-context-budget.md",
@@ -410,6 +448,18 @@
         "relates_to": [
           "ADR-0015"
         ]
+      },
+      "ADR-0026": {
+        "path": "docs/adrs/0026-api-tokens-in-os-keychain-via-fnox.md",
+        "title": "ADR-0026: API Tokens in the OS Keychain via fnox, Injected per Command",
+        "status": "Accepted",
+        "relates_to": [
+          "ADR-0002",
+          "ADR-0008",
+          "ADR-0015"
+        ],
+        "github_issues": [],
+        "created": "2026-11-24"
       }
     },
     "github_issues": {}
