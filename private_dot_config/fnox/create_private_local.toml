@@ -6,3 +6,5 @@
 # Names here stay out of the public dotfiles repo.
 
 [secrets]
+# Project ID for providers.gsm in config.toml (personal Google Secret Manager).
+# GSM_PROJECT = { default = "<personal-gcp-project-id>" }
