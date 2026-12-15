@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797256559128,
+  "lastUpdate": 1797320232737,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8755,6 +8755,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.012497006799999998,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d3e8a6491d23e6c2503acc7afebdb67ea6f470e0",
+          "message": "feat(fnox): read the pal keys from personal Google Secret Manager (#713)\n\n<!-- claude-projects-attribution: {\"github_login\":\"laurigates\"} -->\n_Requested by **Lauri** · [project\nthread](https://claude.ai/code/project/chan_0198STMvaZXkeeauz6kEdA2q?thread=cmsg_0198STMvaZXkeeauz6kEdA2qBs5ao3teJgabZEW4cRSgdB)_\n\n## What\n\n`GEMINI_API_KEY` and `OPENAI_API_KEY` (the pal MCP server's keys) move\nfrom the keychain to a `gcp-sm` provider named `gsm`, reading\n`gemini-api-key` and `openai-api-key` from personal Google Secret\nManager.\n\n- The project ID is not in this public repo: the provider reads it from\n`GSM_PROJECT`, a default-only secret in the machine-local `local.toml`.\nThe `create_` seed gets a commented example.\n- `auth_command = \"\"` stops fnox offering `gcloud auth\napplication-default login` on an auth failure, which would overwrite the\nwork account's default ADC.\n- fnox reads Secret Manager only through Application Default\nCredentials, so a consumer sets `GOOGLE_APPLICATION_CREDENTIALS` to the\npersonal ADC file (created with\n`CLOUDSDK_CONFIG=~/.config/gcloud-personal gcloud auth\napplication-default login`).\n\n## Merge together with\n\nlaurigates/repos-claude-config PR on branch\n`claude/project-thread-2w27ng`, which sets that variable in pal's\nlaunch. Merging this alone leaves pal with empty keys: on an auth\nfailure fnox logs a WARN and passes an empty value.\n\n## Verification\n\nWith this file as the global config (`XDG_CONFIG_HOME` pointed at a\nscratch copy) and `GSM_PROJECT` set:\n\n- `GOOGLE_APPLICATION_CREDENTIALS=<personal ADC> fnox exec --only\nGEMINI_API_KEY,OPENAI_API_KEY` resolved both keys at the same lengths as\nthe keychain values (53 and 164).\n- Control without the variable (work ADC): `authentication failed`,\nempty value.\n- Secret Manager values were compared with the keychain values by\nSHA-256 when created: both match.\n\nEach other machine needs the personal ADC sign-in and `GSM_PROJECT` in\nits `local.toml` before `chezmoi apply`.",
+          "timestamp": "2026-12-15T09:36:35+02:00",
+          "tree_id": "ae3ef8bc6791b1d4a12e2108c6cb4b4b625dad8e",
+          "url": "https://github.com/laurigates/dotfiles/commit/d3e8a6491d23e6c2503acc7afebdb67ea6f470e0"
+        },
+        "date": 1797320232228,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.08020019433333334,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0011406460000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0009598590000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0083317258,
             "unit": "s"
           }
         ]
