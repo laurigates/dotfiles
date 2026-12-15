@@ -8,17 +8,17 @@ name: Issue labels
 # repository out, list `issue-labels` for it in gitops
 # claude-config-exceptions.json before deleting the file, or the PR returns.
 #
-# Issues only: `pr-labels: false` and no `pull_request` trigger until PR
-# labelling is decided (laurigates/mcu-tinkering-lab#1066). No `labeled` /
-# `unlabeled` trigger: the reusable jobs ignore label events, and each one
-# would still start a run. A manual run defaults to `dry-run: true`.
-#
-# `pull-requests: write` is granted although no job here uses it: a caller
-# that grants less than any one reusable job asks for fails at startup.
+# Pull requests too: `classify-pr` adds the type label from the title and the
+# routing labels from the changed files, and `mechanical` on a lockfile-only
+# diff. Fork PRs, Dependabot and release-please heads are skipped.
+# No `labeled` / `unlabeled` trigger: the reusable jobs ignore label events,
+# and each one would still start a run. A manual run defaults to `dry-run: true`.
 
 on:
   issues:
     types: [opened, reopened, edited, closed]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
     paths: [.github/issue-labels.json, .github/workflows/issue-labels.yml]
@@ -43,8 +43,7 @@ permissions:
 
 jobs:
   issue-labels:
-    uses: laurigates/.github/.github/workflows/reusable-issue-labels.yml@main
+    uses: laurigates/.github/.github/workflows/reusable-issue-labels.yml@5f12293dd150c59a3f7fb19eed2945c5a9c18e47 # main
     with:
       mode: ${{ inputs.mode || 'audit' }}
       dry-run: ${{ inputs.dry-run || false }}
-      pr-labels: false

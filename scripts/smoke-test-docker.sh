@@ -33,33 +33,33 @@ ensure_dependencies() {
     # Set once at the start to avoid redundant PATH modifications
     export PATH="$HOME/.local/bin:$PATH"
 
-    # Check for pre-commit
-    if ! command -v pre-commit &> /dev/null; then
-        log_warning "pre-commit not found, attempting to install..."
+    # Check for prek
+    if ! command -v prek &> /dev/null; then
+        log_warning "prek not found, attempting to install..."
         # Check for uv first (uvx is just an alias for 'uv tool run')
         if command -v uv &> /dev/null; then
-            log_info "Installing pre-commit via uv..."
-            uv tool install pre-commit
+            log_info "Installing prek via uv..."
+            uv tool install prek
         elif command -v pip3 &> /dev/null; then
-            log_info "Installing pre-commit via pip3..."
-            pip3 install --user pre-commit
+            log_info "Installing prek via pip3..."
+            pip3 install --user prek
         elif command -v pip &> /dev/null; then
-            log_info "Installing pre-commit via pip..."
-            pip install --user pre-commit
+            log_info "Installing prek via pip..."
+            pip install --user prek
         else
-            log_error "Cannot install pre-commit: no suitable package manager found"
-            log_info "Please install pre-commit manually: pip install pre-commit"
+            log_error "Cannot install prek: no suitable package manager found"
+            log_info "Please install prek manually: pip install prek"
             return 1
         fi
         # Verify installation
-        if command -v pre-commit &> /dev/null; then
-            log_success "pre-commit installed successfully"
+        if command -v prek &> /dev/null; then
+            log_success "prek installed successfully"
         else
-            log_error "pre-commit installation failed"
+            log_error "prek installation failed"
             return 1
         fi
     else
-        log_success "pre-commit found: $(pre-commit --version)"
+        log_success "prek found: $(prek --version)"
     fi
 
     # Check for chezmoi. It must be the version pinned in .mise.toml (#418), so
@@ -93,18 +93,18 @@ ensure_dependencies() {
 run_lint() {
     log_section "Stage: LINT"
 
-    # pre-commit requires a git repo; COPY'd files may not be in one
+    # prek requires a git repo; COPY'd files may not be in one
     if ! git rev-parse --git-dir &>/dev/null; then
-        log_info "Initializing temporary git repo for pre-commit..."
+        log_info "Initializing temporary git repo for prek..."
         git init -q
         git add -A
     fi
 
-    log_info "Running pre-commit hooks..."
-    if pre-commit run --all-files; then
-        log_success "pre-commit passed"
+    log_info "Running prek hooks..."
+    if prek run --all-files; then
+        log_success "prek passed"
     else
-        log_error "pre-commit failed"
+        log_error "prek failed"
         return 1
     fi
 

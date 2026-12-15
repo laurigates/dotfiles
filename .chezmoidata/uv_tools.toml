@@ -13,6 +13,7 @@
     "mlx-lm",
     "pdm",
     "pre-commit",
+    "prek",
     "ranger-fm",
     "ruff",
     "trafilatura",

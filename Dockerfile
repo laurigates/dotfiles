@@ -73,8 +73,8 @@ ENV PATH="/home/tester/.local/share/mise/shims:${PATH}"
 COPY --chown=tester:tester .mise.toml /tmp/dotfiles/.mise.toml
 RUN mise --cd /tmp/dotfiles install chezmoi
 
-# Install pre-commit for linting stage
-RUN brew install pre-commit
+# Install prek (runs .pre-commit-config.yaml) for the linting stage, as CI does
+RUN brew install prek
 
 # Copy dotfiles source
 COPY --chown=tester:tester . /tmp/dotfiles

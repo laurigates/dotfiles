@@ -164,14 +164,16 @@ lint-docs:
     @echo "{{BLUE}}Checking doc references via mise...{{NORMAL}}"
     @mise run lint:docs
 
-# Run pre-commit hooks on all files
+# Run the .pre-commit-config.yaml hooks on all files (prek, else pre-commit)
 [group: "test"]
 pre-commit:
     @echo "{{BLUE}}Running pre-commit hooks...{{NORMAL}}"
-    @if command -v pre-commit >/dev/null 2>&1; then \
+    @if command -v prek >/dev/null 2>&1; then \
+        prek run --all-files; \
+    elif command -v pre-commit >/dev/null 2>&1; then \
         pre-commit run --all-files; \
     else \
-        echo "{{YELLOW}}Warning: pre-commit not installed{{NORMAL}}"; \
+        echo "{{YELLOW}}Warning: neither prek nor pre-commit is installed{{NORMAL}}"; \
     fi
 
 # Run full smoke test in Docker (reproduces CI)
@@ -414,7 +416,7 @@ doctor:
     done
     @echo ""
     @echo "{{BLUE}}Optional Tools:{{NORMAL}}"
-    @for tool in nvim brew fish shellcheck luacheck actionlint pre-commit gitleaks rg fd; do \
+    @for tool in nvim brew fish shellcheck luacheck actionlint prek pre-commit gitleaks rg fd; do \
         if command -v $tool >/dev/null 2>&1; then \
             echo "  {{GREEN}}✓{{NORMAL}} $tool"; \
         else \

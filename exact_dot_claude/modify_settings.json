@@ -137,6 +137,7 @@ read -r -d '' overlay <<'OVERLAY' || true
       "Bash(mkdir *)",
       "Bash(mv *)",
       "Bash(pre-commit run *)",
+      "Bash(prek run *)",
       "Bash(rg *)",
       "Bash(sort *)",
       "Bash(terraform fmt *)",
