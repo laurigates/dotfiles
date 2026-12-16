@@ -133,3 +133,12 @@ browser sends. Each was answered with HTTP 200.
 > reveal dialog returned the first ~40 characters of the token inside
 > accessibility labels, which is why step 3 forbids reading the dialog. The
 > bounding-rect locator in step 3 was not exercised in that session.
+
+## review-suggested-changes.md — `gh api` route
+
+> 2026-12-08 (ForumViriumHelsinki/infrastructure#2856): the GitHub MCP review
+> tools returned 401 when posting a review with suggested changes; a single
+> `gh api repos/<o>/<r>/pulls/<n>/reviews --method POST --input <file>` call
+> with a `comments[]` entry per change posted it. The procedure moved to
+> `git-plugin:github-review-suggestions` (laurigates/claude-plugins#4089) in the
+> 2026-12-15 context diet.
