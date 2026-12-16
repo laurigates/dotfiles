@@ -13,9 +13,10 @@ The class pinned here: a workflow job runs a tool that calls api.github.com,
 and nothing earlier in the job hands that tool a credential it reads. Each tool
 reads a different one, so each rule names its own:
 
-  R1  pre-commit (`pre-commit run|install|install-hooks|try-repo|autoupdate`,
-      `uses: pre-commit/action`, or installing pre-commit with pip, pipx, uv or
-      brew) needs NETRC, set in workflow/job/step env or exported to
+  R1  pre-commit or prek (`pre-commit|prek run|install|install-hooks|
+      prepare-hooks|try-repo|autoupdate|update`, `uses: pre-commit/action` or
+      `j178/prek-action`, or installing either with pip, pipx, uv or brew;
+      prek builds the same hook through uv, which passes NETRC on) needs NETRC, set in workflow/job/step env or exported to
       $GITHUB_ENV by an earlier step. Installing counts because an installed
       pre-commit is there to be run, sometimes by an agent step whose commands
       are not in the YAML (claude.yml).
@@ -61,13 +62,13 @@ import yaml
 CMD = r"(?:^|[;&|(`!]|\b(?:then|do|else|elif|if|while|until|exec|sudo|time|xargs|command)\b)[ \t]*"
 
 PRE_COMMIT_RUN = re.compile(
-    CMD + r"(?:pre-commit|python3?\s+-m\s+pre_commit)\s+"
-    r"(?:run|install|install-hooks|try-repo|autoupdate)\b",
+    CMD + r"(?:pre-commit|prek|python3?\s+-m\s+pre_commit)\s+"
+    r"(?:run|install|install-hooks|prepare-hooks|try-repo|autoupdate|update)\b",
     re.M,
 )
 PRE_COMMIT_INSTALL = re.compile(
     CMD + r"(?:(?:python3?\s+-m\s+)?pip3?|pipx|uv\s+(?:tool|pip)|brew)\s+install\b"
-    r"[^\n;&|]*?(?<![\w.-])pre-commit(?![\w-])",
+    r"[^\n;&|]*?(?<![\w.-])(?:pre-commit|prek)(?![\w-])",
     re.M,
 )
 MISE = re.compile(CMD + r"mise\s+[a-z]", re.M)
@@ -147,12 +148,12 @@ def check_job(label: str, wf_env: object, job: dict, root: Path) -> tuple[list[F
         uses = str(step.get("uses") or "")
         text = expand(str(step["run"]), root) if "run" in step else ""
 
-        if action_name(uses) == "pre-commit/action" or PRE_COMMIT_RUN.search(text) or PRE_COMMIT_INSTALL.search(text):
+        if action_name(uses) in ("pre-commit/action", "j178/prek-action") or PRE_COMMIT_RUN.search(text) or PRE_COMMIT_INSTALL.search(text):
             consumers += 1
             if "NETRC" not in env:
                 findings.append(Finding(
                     "R1", where,
-                    "runs or installs pre-commit without NETRC; release-gitter "
+                    "runs or installs pre-commit/prek without NETRC; release-gitter "
                     "(StyLua stylua-github) reads only $NETRC or ~/.netrc, so hook "
                     f"installs call api.github.com anonymously. Fix: {NETRC_HINT}",
                 ))
@@ -216,6 +217,32 @@ jobs:
           brew install shellcheck
           pip install pre-commit
 """, ["R1"]),
+    ("prek run, no NETRC", """
+jobs:
+  lint:
+    steps:
+      - run: prek run --all-files
+""", ["R1"]),
+    ("pip install prek, no NETRC", """
+jobs:
+  lint:
+    steps:
+      - run: pip install "prek==$PREK_VERSION"
+""", ["R1"]),
+    ("prek-action, no NETRC", """
+jobs:
+  lint:
+    steps:
+      - uses: j178/prek-action@v1
+""", ["R1"]),
+    ("prek after NETRC exported by an earlier step", """
+jobs:
+  lint:
+    steps:
+""" + NETRC_STEP + """
+      - run: pip install prek
+      - run: prek run --all-files
+""", []),
     ("pre-commit/action, no NETRC", """
 jobs:
   lint:

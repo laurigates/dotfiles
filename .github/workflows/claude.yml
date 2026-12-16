@@ -5,7 +5,7 @@ name: Claude Code
 # claude-code-action -> failure handling and defaults to ubuntu-slim, which
 # carries no Homebrew and no Go; a reusable workflow cannot accept
 # caller-supplied steps, so the toolchain below (node + bun for the MCP
-# servers, Homebrew + pre-commit + chezmoi via mise for the repo's own checks)
+# servers, Homebrew + prek + chezmoi via mise for the repo's own checks)
 # has nowhere to go. Revisit if reusable-claude.yml ever grows a setup-action
 # or pre-steps input.
 #
@@ -71,8 +71,8 @@ jobs:
       - name: Setup Homebrew
         uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
 
-      - name: Authenticate GitHub API for pre-commit hook installs
-        # Same fix as smoke.yml (#434): the agent runs pre-commit, and
+      - name: Authenticate GitHub API for prek hook installs
+        # Same fix as smoke.yml (#434): the agent runs prek, and
         # stylua-github's release-gitter build reads only $NETRC. This adds no
         # exposure: setup-homebrew already exports this token to every later
         # step as HOMEBREW_GITHUB_API_TOKEN.
@@ -80,12 +80,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Install pre-commit
+      - name: Install prek
         # Same pin as smoke.yml (#440); tests/test-ci-pins.sh keeps them equal.
         env:
-          # renovate: datasource=pypi depName=pre-commit
-          PRE_COMMIT_VERSION: 4.7.0
-        run: pip install "pre-commit==$PRE_COMMIT_VERSION"
+          # renovate: datasource=pypi depName=prek
+          PREK_VERSION: 0.6.1
+        run: pip install "prek==$PREK_VERSION"
 
       - name: Setup mise
         # Installs chezmoi at the version pinned in .mise.toml (#418).
@@ -102,7 +102,7 @@ jobs:
         # customManagers entry in renovate.json5.
         env:
           # renovate: datasource=npm depName=@anthropic-ai/claude-code
-          CLAUDE_CODE_VERSION: 2.1.340
+          CLAUDE_CODE_VERSION: 2.1.341
         run: |
           npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           echo "Claude CLI version: $(claude --version)"

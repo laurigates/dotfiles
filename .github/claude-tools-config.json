@@ -48,6 +48,7 @@
       "Bash(chezmoi apply:*)"
     ],
     "linters": [
+      "Bash(prek:*)",
       "Bash(pre-commit:*)",
       "Bash(actionlint:*)",
       "Bash(shellcheck:*)",

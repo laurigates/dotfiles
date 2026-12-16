@@ -1,0 +1,82 @@
+{
+  "$comment": "Label taxonomy read by .github/workflows/issue-labels.yml (laurigates/claude-plugins git-plugin/scripts/issue-labels.py). Replaced .github/labeler.yml (actions/labeler); renamed_from turns its unprefixed labels into area: labels in place, so existing issues and PRs keep them. core.agent adds the chezmoi source of ~/.claude to the built-in globs.",
+  "area": {
+    "neovim": {
+      "description": "Neovim configuration",
+      "color": "0e8a16",
+      "paths": [
+        "private_dot_config/nvim/**",
+        "lazy-lock.json"
+      ],
+      "renamed_from": "neovim",
+      "scopes": [
+        "nvim"
+      ]
+    },
+    "shell": {
+      "description": "Zsh and fish shell configuration",
+      "color": "0e8a16",
+      "paths": [
+        "dot_zshrc.tmpl",
+        "dot_zshenv.tmpl",
+        "dot_zprofile.tmpl",
+        "dot_zfunc/**",
+        "aliases.zsh",
+        "private_dot_config/zsh/**",
+        "private_dot_config/zsh-abbr/**",
+        "private_dot_config/private_fish/**",
+        "private_dot_config/starship.toml"
+      ],
+      "renamed_from": "shell",
+      "scopes": [
+        "zsh",
+        "fish"
+      ]
+    },
+    "chezmoi": {
+      "description": "chezmoi data, scripts, ignore rules and migrations",
+      "color": "0e8a16",
+      "paths": [
+        ".chezmoidata/**",
+        ".chezmoidata.toml",
+        ".chezmoiexternal.toml",
+        ".chezmoiignore",
+        ".chezmoiremove",
+        "run_*",
+        "private_dot_config/chezmoi/**",
+        "migrations/**"
+      ],
+      "renamed_from": "chezmoi"
+    },
+    "mise": {
+      "description": "mise tool versions and tasks",
+      "color": "0e8a16",
+      "paths": [
+        ".mise.toml",
+        "private_dot_config/mise/**"
+      ],
+      "renamed_from": "mise"
+    },
+    "mcp": {
+      "description": "MCP server registry and configuration",
+      "color": "0e8a16",
+      "paths": [
+        ".mcp.json"
+      ],
+      "renamed_from": "mcp"
+    }
+  },
+  "core": {
+    "agent": {
+      "paths": [
+        ".claude/**",
+        ".mcp.json",
+        "exact_dot_claude/**",
+        "CLAUDE.md"
+      ],
+      "scopes": [
+        "claude"
+      ]
+    }
+  }
+}

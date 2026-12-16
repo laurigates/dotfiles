@@ -46,11 +46,15 @@ test_script_exists() {
     fi
 }
 
-# Test 2: Verify pre-commit command check exists
+# Test 2: Verify the hook runner (prek, else pre-commit) is picked by an
+# availability check and the install is gated on one being found
 test_precommit_check_exists() {
-    log_test "Verifying pre-commit command availability check"
-    if grep -q "if command -v pre-commit" "$SETUP_SCRIPT"; then
-        log_pass "pre-commit availability check found"
+    log_test "Verifying prek/pre-commit command availability check"
+    # shellcheck disable=SC2016  # the pattern names a literal $hook_runner
+    if grep -q "if command -v prek" "$SETUP_SCRIPT" &&
+        grep -q "elif command -v pre-commit" "$SETUP_SCRIPT" &&
+        grep -q 'if \[ -n "\$hook_runner" \]' "$SETUP_SCRIPT"; then
+        log_pass "prek/pre-commit availability check found"
         return 0
     else
         log_fail "pre-commit availability check NOT found (Issue #128)"
@@ -82,10 +86,12 @@ test_failfast_enabled() {
     fi
 }
 
-# bare_precommit_calls <file>: print "<line>: <text>" for each line that uses
-# pre-commit outside the `if command -v pre-commit` branch. Comments and echo
-# lines are messages, not calls. The branch runs from the `if` to the `else`
-# or `fi` at the same indentation, so a nested if inside it does not end it.
+# bare_precommit_calls <file>: print "<line>: <text>" for each line that calls
+# prek or pre-commit outside the `if [ -n "$hook_runner" ]` branch, which runs
+# only when `command -v` found one. Comments and echo lines are messages, not
+# calls, and the `command -v` probes themselves are not calls. The branch runs
+# from the `if` to the `else` or `fi` at the same indentation, so a nested if
+# inside it does not end it.
 #
 # This replaced a `grep -A 3 "if command -v pre-commit" | grep "pre-commit
 # install"` window. The script grew a comment and a core.hooksPath guard
@@ -93,7 +99,7 @@ test_failfast_enabled() {
 # and the test failed on a correct script (#439).
 bare_precommit_calls() {
     awk '
-        /^[[:space:]]*if command -v pre-commit/ { match($0, /^[[:space:]]*/); indent = RLENGTH; inside = 1; next }
+        /^[[:space:]]*if \[ -n "\$hook_runner" \]/ { match($0, /^[[:space:]]*/); indent = RLENGTH; inside = 1; next }
         inside {
             match($0, /^[[:space:]]*/)
             if (RLENGTH == indent && $0 ~ /^[[:space:]]*(else|fi)([[:space:]]|$)/) inside = 0
@@ -101,7 +107,7 @@ bare_precommit_calls() {
         }
         /^[[:space:]]*#/ { next }
         /^[[:space:]]*echo[[:space:]]/ { next }
-        /pre-commit/ { printf "%d: %s\n", NR, $0 }
+        /(^|[^[:alnum:]_-])(prek|pre-commit)[[:space:]]+[a-z]/ && !/command -v/ { printf "%d: %s\n", NR, $0 }
     ' "$1"
 }
 
@@ -119,7 +125,7 @@ test_no_bare_precommit_calls() {
     # the check and another in the not-installed branch; both must be found.
     local planted found
     planted=$(mktemp)
-    awk '/^if command -v pre-commit/ { print "pre-commit run --all-files"; seen = 1 }
+    awk '/^if \[ -n "\$hook_runner" \]/ { print "prek run --all-files"; seen = 1 }
          { print }
          seen && /^else/ && !planted { print "pre-commit install"; planted = 1 }' "$SETUP_SCRIPT" > "$planted"
     found=$(bare_precommit_calls "$planted" | wc -l)

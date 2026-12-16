@@ -34,10 +34,10 @@
 #      oven-sh/setup-bun step has a `python-version:` or `bun-version:` input,
 #      and it is an exact X.Y.Z, not `3.x` or `latest`; leaving it out (or
 #      using only a `*-version-file:`) floats to the runner's Python or the
-#      latest Bun. pre-commit and
+#      latest Bun. prek, pre-commit and
 #      @anthropic-ai/claude-code are installed at an exact version, written
-#      inline (`pre-commit==4.7.0`) or read from PRE_COMMIT_VERSION /
-#      CLAUDE_CODE_VERSION. Such a variable is an exact X.Y.Z, defined in the
+#      inline (`prek==0.6.1`, `pre-commit==4.7.0`) or read from PREK_VERSION /
+#      PRE_COMMIT_VERSION / CLAUDE_CODE_VERSION. Such a variable is an exact X.Y.Z, defined in the
 #      file that reads it, equal in every workflow, and has the line
 #      `# renovate: datasource=<ds> depName=<name>` directly above it: that is
 #      what the customManagers entry in renovate.json5 matches to bump it, so
@@ -59,9 +59,10 @@
 # Known limits of the static checks: C sees chezmoi only as a literal
 # `chezmoi <subcommand>` in a step, not through a wrapper such as `just apply`;
 # C and D do not parse composite actions. A job reaching chezmoi only through a
-# wrapper is caught only if it already runs --assert-installed. E sees pre-commit
-# only through `pip`, `pipx` or `uv` install lines: `pre-commit/action`,
-# `brew install pre-commit`, `pipx run` and `uvx` are not detected. The
+# wrapper is caught only if it already runs --assert-installed. E sees prek and
+# pre-commit only through `pip`, `pipx` or `uv` install lines:
+# `pre-commit/action`, `j178/prek-action`, `brew install`, `pipx run` and
+# `uvx` are not detected. The
 # renovate.json5 check is a tripwire on the entry's named groups, not a run of
 # its regex.
 #
@@ -594,7 +595,7 @@ check_renovate_entry() {
     fi
     for need in '(?<datasource>' 'depName=(?<depName>' '(?<currentValue>'; do
         grep -qF -- "$need" "$cfg" ||
-            fail "renovate.json5 has no customManagers entry matching '# renovate: datasource=... depName=...' (no $need): Renovate would never bump PRE_COMMIT_VERSION or CLAUDE_CODE_VERSION (#440)"
+            fail "renovate.json5 has no customManagers entry matching '# renovate: datasource=... depName=...' (no $need): Renovate would never bump PREK_VERSION, PRE_COMMIT_VERSION or CLAUDE_CODE_VERSION (#440)"
     done
 }
 
@@ -607,6 +608,9 @@ check_tool_pins() {
     local pip_re='(^|[^[:alnum:]_-])(pip3?|pipx|uv)[[:space:]]+((tool|pip)[[:space:]]+)?install[[:space:]]+([^#]*[[:space:]])?["'"'"']?pre-commit(["'"'"'[:space:];&|=<>~!]|$)'
     check_tool_install "$repo" pre-commit "$pip_re" 'pre-commit==' \
         PRE_COMMIT_VERSION pypi pre-commit "${files[@]}"
+    local prek_re='(^|[^[:alnum:]_-])(pip3?|pipx|uv)[[:space:]]+((tool|pip)[[:space:]]+)?install[[:space:]]+([^#]*[[:space:]])?["'"'"']?prek(["'"'"'[:space:];&|=<>~!]|$)'
+    check_tool_install "$repo" prek "$prek_re" 'prek==' \
+        PREK_VERSION pypi prek "${files[@]}"
     check_tool_install "$repo" "Claude Code CLI" '@anthropic-ai/claude-code' '@anthropic-ai/claude-code@' \
         CLAUDE_CODE_VERSION npm @anthropic-ai/claude-code "${files[@]}"
     check_renovate_entry "$repo" "${files[@]}"
@@ -703,6 +707,11 @@ jobs:
           # renovate: datasource=pypi depName=pre-commit
           PRE_COMMIT_VERSION: 4.7.0
         run: pip install "pre-commit==$PRE_COMMIT_VERSION"
+      - name: Install prek
+        env:
+          # renovate: datasource=pypi depName=prek
+          PREK_VERSION: 0.6.1
+        run: pip install "prek==$PREK_VERSION"
       - name: Install Claude CLI
         env:
           # renovate: datasource=npm depName=@anthropic-ai/claude-code
@@ -876,19 +885,19 @@ self_test() {
     selftest_case "E: a quoted python-version with a comment passes" pass "" \
         "sed -i.bak 's|python-version: .3.14.8.|python-version: \"3.14.8\" # why|' $wf"
     selftest_case "E: unpinned pip install pre-commit fails" fail "pre-commit is installed without" \
-        "sed -i.bak 's|run: pip install .*|run: pip install pre-commit|' $wf"
+        "sed -i.bak 's|run: pip install .pre-commit.*|run: pip install pre-commit|' $wf"
     selftest_case "E: pre-commit with a version range fails" fail "pre-commit is installed without" \
-        "sed -i.bak 's|run: pip install .*|run: pip install pre-commit>=4|' $wf"
+        "sed -i.bak 's|run: pip install .pre-commit.*|run: pip install pre-commit>=4|' $wf"
     selftest_case "E: pre-commit==latest fails" fail "pre-commit is pinned to 'latest'" \
-        "sed -i.bak 's|run: pip install .*|run: pip install pre-commit==latest|' $wf"
+        "sed -i.bak 's|run: pip install .pre-commit.*|run: pip install pre-commit==latest|' $wf"
     selftest_case "E: uv tool install pre-commit fails" fail "pre-commit is installed without" \
-        "sed -i.bak 's|run: pip install .*|run: uv tool install pre-commit|' $wf"
+        "sed -i.bak 's|run: pip install .pre-commit.*|run: uv tool install pre-commit|' $wf"
     selftest_case "E: python -m pip install pre-commit among other packages fails" fail "pre-commit is installed without" \
-        "sed -i.bak 's|run: pip install .*|run: python -m pip install --upgrade pip pre-commit|' $wf"
+        "sed -i.bak 's|run: pip install .pre-commit.*|run: python -m pip install --upgrade pip pre-commit|' $wf"
     selftest_case "E: pre-commit pinned inline to the variable's version passes" pass "" \
-        "sed -i.bak 's|run: pip install .*|run: pip install pre-commit==4.7.0|' $wf"
+        "sed -i.bak 's|run: pip install .pre-commit.*|run: pip install pre-commit==4.7.0|' $wf"
     selftest_case "E: inline pre-commit pin differing from the variable fails" fail "pre-commit is pinned to different versions" \
-        "sed -i.bak 's|run: pip install .*|run: pip install pre-commit==4.6.0|' $wf"
+        "sed -i.bak 's|run: pip install .pre-commit.*|run: pip install pre-commit==4.6.0|' $wf"
     selftest_case "E: pre-commit pinned differently in a second workflow fails" fail "pre-commit is pinned to different versions" \
         "printf 'on: push\njobs:\n  y:\n    runs-on: x\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install pre-commit==4.6.0\n' >.github/workflows/y.yml"
     selftest_case "E: PRE_COMMIT_VERSION that is not exact fails" fail "PRE_COMMIT_VERSION 'latest' is not an exact" \
@@ -905,6 +914,16 @@ self_test() {
         "sed -i.bak 's|name: Install pre-commit|name: pip install pre-commit|' $wf"
     selftest_case "E: pre-commit install and pre-commit-hooks are not installs of pre-commit" pass "" \
         "printf '  hooks:\n    runs-on: x\n    steps:\n      - run: pre-commit install --install-hooks\n      - run: pip install pre-commit-hooks\n' >>$wf"
+    selftest_case "E: unpinned pip install prek fails" fail "prek is installed without" \
+        "sed -i.bak 's|run: pip install .prek.*|run: pip install prek|' $wf"
+    selftest_case "E: uv tool install prek fails" fail "prek is installed without" \
+        "sed -i.bak 's|run: pip install .prek.*|run: uv tool install prek|' $wf"
+    selftest_case "E: prek pinned differently in a second workflow fails" fail "prek is pinned to different versions" \
+        "printf 'on: push\njobs:\n  y:\n    runs-on: x\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install prek==0.5.12\n' >.github/workflows/y.yml"
+    selftest_case "E: PREK_VERSION without a renovate comment fails" fail "needs '# renovate: datasource=pypi depName=prek'" \
+        "grep -v 'depName=prek' $wf >x && mv x $wf"
+    selftest_case "E: PREK_VERSION read but never defined fails" fail "reads \$PREK_VERSION" \
+        "grep -v 'PREK_VERSION: 0.6.1' $wf >x && mv x $wf"
     selftest_case "E: unpinned npm install of the Claude Code CLI fails" fail "Claude Code CLI is installed without" \
         "sed -i.bak 's|run: npm install .*|run: npm install -g @anthropic-ai/claude-code|' $wf"
     selftest_case "E: Claude Code CLI @latest fails" fail "Claude Code CLI is pinned to 'latest'" \
