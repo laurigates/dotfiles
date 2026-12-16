@@ -239,7 +239,19 @@ GLOBAL_CLAUDE_MD="exact_dot_claude/CLAUDE.md"
 # The budget moves by the measured change only; the remaining margin is
 # unchanged at 11,220 bytes (additions since the 2026-11-24 entry had taken
 # it down from 20,199).
-TOTAL_BUDGET_BYTES=71701
+#
+# 2026-12-15 → 70,518 (RATCHET DOWN, -1,183). The 2026-12-15 context diet
+# promoted review-suggested-changes.md to git-plugin:github-review-suggestions;
+# the rule keeps a pointer stub with its post-only-when-asked invariant.
+# Measured on disk in a worktree off origin/main at 5f2c3f0:
+#
+#   before the change                    = 62,069
+#   after  the change (-1,183)           = 60,886
+#
+# The budget moves by the measured change only; the remaining margin is
+# unchanged at 9,632 bytes (additions since the 2026-12-08 entry had taken it
+# down from 11,220).
+TOTAL_BUDGET_BYTES=70518
 # Largest unconditional rule at introduction: 8,758 bytes.
 PER_FILE_CAP_BYTES=10000
 # Above this share of TOTAL_BUDGET_BYTES the run passes with a WARN line.
