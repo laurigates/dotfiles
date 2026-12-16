@@ -1,7 +1,7 @@
 # Global fnox config: secrets for every directory on this machine (ADR-0026).
 #
-# Values live in the OS keychain (macOS Keychain, Linux Secret Service), never
-# in this file or in the shell environment. A command gets only the secrets it
+# Values live in the OS keychain (macOS Keychain, Linux Secret Service) or in
+# personal Google Secret Manager, never in this file or in the shell environment. A command gets only the secrets it
 # names:
 #
 #   fnox exec --only TELEGRAM_BOT_TOKEN -- some-command
@@ -24,12 +24,27 @@ import = ["local.toml"]
 type = "keychain"
 service = "fnox"
 
+# Personal Google Secret Manager. The project ID is GSM_PROJECT, declared in
+# local.toml. fnox reads it with Application Default Credentials only, and the
+# default ADC on a work machine belongs to the work account, so a command that
+# reads from here sets GOOGLE_APPLICATION_CREDENTIALS to the personal ADC file,
+# created with:
+#
+#   CLOUDSDK_CONFIG=~/.config/gcloud-personal gcloud auth application-default login
+#
+# auth_command = "" stops fnox offering a plain ADC login, which would replace
+# the work account's ADC.
+[providers.gsm]
+type = "gcp-sm"
+project = { secret = "GSM_PROJECT" }
+auth_command = ""
+
 [secrets]
 # telegram-notify, -ask, -poll, -send-file, -check
 TELEGRAM_BOT_TOKEN = { provider = "keychain", value = "TELEGRAM_BOT_TOKEN" }
 TELEGRAM_CHAT_ID = { provider = "keychain", value = "TELEGRAM_CHAT_ID" }
 # pal MCP server (.mcp.json)
-GEMINI_API_KEY = { provider = "keychain", value = "GEMINI_API_KEY" }
-OPENAI_API_KEY = { provider = "keychain", value = "OPENAI_API_KEY", if_missing = "ignore" }
+GEMINI_API_KEY = { provider = "gsm", value = "gemini-api-key" }
+OPENAI_API_KEY = { provider = "gsm", value = "openai-api-key", if_missing = "ignore" }
 # google-dev-knowledge MCP server (headersHelper)
 GOOGLE_DEV_KNOWLEDGE_API_KEY = { provider = "keychain", value = "GOOGLE_DEV_KNOWLEDGE_API_KEY" }
