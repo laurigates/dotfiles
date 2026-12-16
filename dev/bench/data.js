@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797437082153,
+  "lastUpdate": 1797447970625,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8931,6 +8931,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0108673806,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1df4c7318af4210483c303615632af371a77f028",
+          "message": "docs(claude): context diet 2026-12-15 (#716)\n\nAlways-loaded bytes: 65,273 → 63,902 (−1,371 B, ≈ −343 tokens at\nchars/4). Measured with `wc -c` over `exact_dot_claude/CLAUDE.md`, every\n`exact_dot_claude/exact_rules/*.md` without `paths:` (42 files), and\n`private_repos/CLAUDE.md`. The first two make up the\n`tests/test-claude-context-budget.sh` surface, which went 62,069 →\n60,886.\n\n| Unit | Size before → after (B) | Disposition | Reason | Consumer-sweep\nhits repointed |\n|---|---|---|---|---|\n| `exact_rules/review-suggested-changes.md` | 1,588 → 405 | Promote to\nskill (`git-plugin:github-review-suggestions`), pointer stub | The `gh\napi` review procedure is needed only while reviewing someone else's PR;\nthe stub keeps the post-only-when-asked invariant, and the dated\nevidence moves to `docs/rules-evidence.md` §\nreview-suggested-changes.md. | 0 (no file outside the rule names it; no\n`AGENTS.md` or rule-path indexer in the repo) |\n| `private_repos/CLAUDE.md` § Key Workflows › Repository Activity |\n3,204 → 3,016 | Consolidate | The user-global `repo-activity` skill\n(`exact_dot_claude/skills/repo-activity/`) is always in the skill\nlisting, and its description names the same trigger. | 0 (no citation of\nthe heading in this repo or in `~/repos/.claude`) |\n| `tests/test-claude-context-budget.sh` | — | Budget ratchet |\n`TOTAL_BUDGET_BYTES` 71,701 → 70,518, the measured −1,183 on the test's\nsurface. The 9,632 B margin is unchanged. | — |\n| All other always-loaded units | — | Keep | Hard invariants, or\nexisting promoted-skill pointer stubs. All 38 `plugin:skill` names the\nsurface cites resolve to a `SKILL.md` on claude-plugins `origin/main`. |\n— |\n\n### Not changed: close calls\n\n- **Pure pointer stubs (10 files, 2,594 B):** `huggingface-downloads`,\n`bulk-syntax-sweep-classify-matches`,\n`tui-keybinding-terminal-interception`, `taskwarrior-bulk-operations`,\n`documentation-authoring`,\n`verify-license-position-before-declaring-blocked`,\n`read-issue-thread-before-contributing`, `scaffold-fix-backport`,\n`verify-machine-facts-before-publishing`,\n`verify-upstream-before-patching`. Each holds only \"invoke\n`<plugin>:<skill>` when X\", and the target skill's listing description\nalready names X, so by the rubric each is a Consolidate. Kept because\ndropping them retires the established pointer pattern, and nothing\nmeasures whether the stub raises the skill's invocation rate. Dropping\nall ten is a reviewer call.\n- **`exact_rules/agent-and-tool-selection.md` (5,055 B):** carried from\n2026-11-24. The Haiku shapes and Sonnet 5.5 specifics could lean to\n`docs/`, but claude-plugins#3116, which recalibrates these tiers, is\nstill open.\n- **`exact_rules/dependency-management.md` § uvx `@latest` (~800 B):**\ncarried. Intent-triggered when writing uvx into `.mcp.json`, but also a\nwrite-time invariant a skill would not fire for.\n- **`exact_rules/chrome-profile-check.md` (1,340 B):** a four-step\nprocedure, but it is a gate that must hold before the first browser\ncall, the same reason the browser-secret-handoff stub kept its invariant\ninline.\n- **`exact_rules/front-load-executive-decisions.md` § Decisions that\nsurface mid-run (~900 B):** procedure-shaped, but it applies to every\nlong run, which is most autonomous work.\n- **`exact_rules/offload-to-deterministic-substrate.md` (2,606 B):**\ncarried. The `~/.gemini/` incident in the last table row (~150 B) could\nmove to `docs/rules-evidence.md`; the table rows themselves are the\nactionable part.\n\n### Merge order\n\nMerge after laurigates/claude-plugins#4089 is released. A pointer that\nlands before the skill ships points at nothing. #4089 merged on\n2026-12-15 and shipped in `git-plugin-v3.3.0` (the tag contains its\nmerge commit `0e5534f12`), so this PR has no remaining dependency.\n\nOpened by the context-diet routine (.routines/context-diet/PROMPT.md in\nlaurigates/repos-claude-config).",
+          "timestamp": "2026-12-16T21:05:32+02:00",
+          "tree_id": "98f5cf5520aba28090debdc47dd34d543cee2f1f",
+          "url": "https://github.com/laurigates/dotfiles/commit/1df4c7318af4210483c303615632af371a77f028"
+        },
+        "date": 1797447970349,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.08690821966666668,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0009561906,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0008262428000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0079924768,
             "unit": "s"
           }
         ]
