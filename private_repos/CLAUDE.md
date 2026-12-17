@@ -47,10 +47,6 @@ path directly. (2026-11-24: `fd '^dust$' ~/repos` missed
 
 ## Key Workflows
 
-### Repository Activity
-
-Run `/repo-activity` (user-global skill) to scan all repos and see recent activity: last commit info, active projects, uncommitted changes, and current branches.
-
 ### Scheduled Routines
 
 `.routines/README.md` inventories scheduled work (LaunchAgents in `.routines/`, Claude scheduled tasks in `~/.claude/scheduled-tasks/`), says where each keeps its schedule and run history, and has § Choosing a scheduler. `just routines` lists the LaunchAgents with live status; it does not cover the Claude tasks.
