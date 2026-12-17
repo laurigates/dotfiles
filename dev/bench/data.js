@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797447970625,
+  "lastUpdate": 1797482801421,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -8975,6 +8975,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0079924768,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c7a68140920075c597a2bbfa12abe7701cd41eaa",
+          "message": "chore(git): ignore macOS .DS_Store in every repo (#715)\n\nAdds `.DS_Store` to the global excludes file\n(`private_dot_config/git/ignore`, which `core.excludesFile` points at),\nso Finder metadata never shows as untracked in any checkout on a Mac.\nAlready applied on this machine with `chezmoi --source <this worktree>\napply ~/.config/git/ignore`; `git check-ignore -v .DS_Store` in a fresh\nrepo matches `~/.config/git/ignore:8`.\n\nRepos also carry it in their own `.gitignore` for contributors without a\nglobal ignore, via `/configure:gitignore`.",
+          "timestamp": "2026-12-17T06:45:59+02:00",
+          "tree_id": "d94946640665bcec0b5b7ad790622b3adfa8d3e7",
+          "url": "https://github.com/laurigates/dotfiles/commit/c7a68140920075c597a2bbfa12abe7701cd41eaa"
+        },
+        "date": 1797482801087,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.126695965,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012468826000000001,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010447482000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0109835348,
             "unit": "s"
           }
         ]
