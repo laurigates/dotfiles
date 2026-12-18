@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797482801421,
+  "lastUpdate": 1797615817318,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9019,6 +9019,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0109835348,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "087dc8953a4bc1dc35cae61e9e301e8e387da686",
+          "message": "feat(mise): install vetted network diagnostic tools via aqua (#718)\n\nAdds doggo, trippy, oha, rustnet and tlsx to the global mise tools. They\nback the new `networking-plugin:network-health-check` skill in\nlaurigates/claude-plugins.\n\nEach repo was vetted on 2026-12-17: recent releases with checksum files,\nan aqua registry entry, and no open advisories. doggo replaces\nogham/dog, which has had no release since 2020.\n\nrustnet needs root (pcap) for capture, and the skill only uses it in its\n`--privileged` path. The aqua registry resolves oha to the `macos-amd64`\nasset on Apple Silicon (`file` reports x86_64), so it runs under\nRosetta.",
+          "timestamp": "2026-12-18T17:42:47Z",
+          "tree_id": "f5ca89d3dee81b70bf26147183715fd1c8e0461e",
+          "url": "https://github.com/laurigates/dotfiles/commit/087dc8953a4bc1dc35cae61e9e301e8e387da686"
+        },
+        "date": 1797615816859,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.107375726,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0013307404,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0011039072,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.010439775600000001,
             "unit": "s"
           }
         ]
