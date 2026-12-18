@@ -102,6 +102,17 @@ rust = { version = "latest", components = "rust-analyzer" }
 "aqua:lsd-rs/lsd" = "latest"                  # lsd
 "aqua:dandavison/delta" = "latest"            # git-delta
 
+# Network diagnostics (claude-plugins networking-plugin:network-health-check;
+# repos vetted 2026-12-17: maintained, release checksums, aqua registry entries)
+"aqua:mr-karan/doggo" = "latest"              # DNS client with JSON output (replaces ogham/dog)
+"aqua:fujiapple852/trippy" = "latest"         # trip: traceroute/mtr TUI + JSON report
+# HTTP latency/load. The aqua registry resolves macOS arm64 to the amd64 asset
+# (needs Rosetta); the github backend picks oha-macos-arm64. The regex skips the
+# -pgo Linux variant so the asset choice is deterministic.
+"github:hatoo/oha" = { version = "latest", matching_regex = "^oha-(linux|macos)-(amd64|arm64)$" }
+"aqua:domcyrus/rustnet" = "latest"            # passive connection monitor (needs root/pcap)
+"aqua:projectdiscovery/tlsx" = "latest"       # TLS handshake/cert inspection, JSON
+
 # Version Control
 "aqua:jesseduffield/lazygit" = "latest"
 
