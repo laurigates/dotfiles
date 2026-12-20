@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797755170931,
+  "lastUpdate": 1797795776151,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9151,6 +9151,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.008095746800000001,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "293328251+laurigates-renovate[bot]@users.noreply.github.com",
+            "name": "laurigates-renovate[bot]",
+            "username": "laurigates-renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c43a631800a153c70417b90501788a3cef2ba51b",
+          "message": "chore(deps): update GitHub Actions (#720)\n\nThis PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [Homebrew/actions](https://redirect.github.com/Homebrew/actions) | |\npatch | `2026.12.07.1` → `2026.12.16.1` |\n|\n[anthropics/claude-code-action](https://redirect.github.com/anthropics/claude-code-action)\n| action | patch | `v1.0.296` → `v1.0.298` |\n\n---\n\n### Release Notes\n\n<details>\n<summary>Homebrew/actions</summary>\n\n###\n[`v2026.12.16.1`](https://redirect.github.com/Homebrew/actions/releases/tag/2026.12.16.1)\n\n[Compare\nSource](https://redirect.github.com/Homebrew/actions/compare/2026.12.14.1...2026.12.16.1)\n\n#### What's Changed\n\n- Synchronize shared configuration by\n[@&#8203;BrewTestBot](https://redirect.github.com/BrewTestBot) in\n[#&#8203;984](https://redirect.github.com/Homebrew/actions/pull/984)\n- Add actions to save and find scheduled caches by\n[@&#8203;bevanjkay](https://redirect.github.com/bevanjkay) in\n[#&#8203;981](https://redirect.github.com/Homebrew/actions/pull/981)\n\n**Full Changelog**:\n<https://github.com/Homebrew/actions/compare/2026.12.14.1...2026.12.16.1>\n\n###\n[`v2026.12.14.1`](https://redirect.github.com/Homebrew/actions/releases/tag/2026.12.14.1)\n\n[Compare\nSource](https://redirect.github.com/Homebrew/actions/compare/2026.12.07.1...2026.12.14.1)\n\n#### What's Changed\n\n- Synchronize shared configuration by\n[@&#8203;BrewTestBot](https://redirect.github.com/BrewTestBot) in\n[#&#8203;980](https://redirect.github.com/Homebrew/actions/pull/980)\n- build(deps): bump the github-actions group across 1 directory with 2\nupdates by\n[@&#8203;dependabot](https://redirect.github.com/dependabot)\\[bot] in\n[#&#8203;983](https://redirect.github.com/Homebrew/actions/pull/983)\n- build(deps): bump the npm group with 3 updates by\n[@&#8203;dependabot](https://redirect.github.com/dependabot)\\[bot] in\n[#&#8203;982](https://redirect.github.com/Homebrew/actions/pull/982)\n\n**Full Changelog**:\n<https://github.com/Homebrew/actions/compare/2026.12.07.1...2026.12.14.1>\n\n</details>\n\n<details>\n<summary>anthropics/claude-code-action</summary>\n\n###\n[`v1.0.298`](https://redirect.github.com/anthropics/claude-code-action/releases/tag/v1.0.298)\n\n[Compare\nSource](https://redirect.github.com/anthropics/claude-code-action/compare/v1.0.297...v1.0.298)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat v1.0.298 -->\n\n#### What's Changed\n\n##### Other changes\n\n- Add an approvals policy by\n[@&#8203;mhegazy](https://redirect.github.com/mhegazy) in\n[#&#8203;2155](https://redirect.github.com/anthropics/claude-code-action/pull/2155)\n- Stop only if config can't be restored safely from the base branch by\n[@&#8203;mhegazy](https://redirect.github.com/mhegazy) in\n[#&#8203;2139](https://redirect.github.com/anthropics/claude-code-action/pull/2139)\n- Check flag values in gh.sh by\n[@&#8203;mhegazy](https://redirect.github.com/mhegazy) in\n[#&#8203;2156](https://redirect.github.com/anthropics/claude-code-action/pull/2156)\n- Build prompt text from GitHub's rendered HTML by\n[@&#8203;mhegazy](https://redirect.github.com/mhegazy) in\n[#&#8203;2162](https://redirect.github.com/anthropics/claude-code-action/pull/2162)\n\n**Full Changelog**:\n<https://github.com/anthropics/claude-code-action/compare/v1.0.297...v1.0.298>\n\n###\n[`v1.0.297`](https://redirect.github.com/anthropics/claude-code-action/releases/tag/v1.0.297)\n\n[Compare\nSource](https://redirect.github.com/anthropics/claude-code-action/compare/v1.0.296...v1.0.297)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat v1.0.297 -->\n\n#### What's Changed\n\n##### Other changes\n\n- chore: bump Claude Code to 2.1.345 by\n[@&#8203;qing-ant](https://redirect.github.com/qing-ant) in\n[#&#8203;2159](https://redirect.github.com/anthropics/claude-code-action/pull/2159)\n\n**Full Changelog**:\n<https://github.com/anthropics/claude-code-action/compare/v1.0.296...v1.0.297>\n\n</details>\n\n---\n\n- [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check\nthis box\n\n---\n\nThis PR has been generated by [Mend Renovate\nCLI](https://redirect.github.com/renovatebot/renovate).\n\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNjQuMSIsInVwZGF0ZWRJblZlciI6IjQ0LjI2NC4xIiwidGFyZ2V0QnJhbmNoIjoibWFpbiIsImxhYmVscyI6WyJkZXBlbmRlbmNpZXMiLCJyZW5vdmF0ZSJdfQ==-->\n\nCo-authored-by: laurigates-renovate[bot] <293328251+laurigates-renovate[bot]@users.noreply.github.com>\nCo-authored-by: Lauri Gates <lauri.gates@gmail.com>",
+          "timestamp": "2026-12-20T19:41:56Z",
+          "tree_id": "85f2afa04733658499cf42b078a8548a4d70a4c6",
+          "url": "https://github.com/laurigates/dotfiles/commit/c43a631800a153c70417b90501788a3cef2ba51b"
+        },
+        "date": 1797795775590,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.137964204,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0015417142,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0012899052000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.012303740600000002,
             "unit": "s"
           }
         ]
