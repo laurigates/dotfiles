@@ -37,7 +37,7 @@ repos:
     hooks:
       - id: no-closing-keywords
   - repo: https://github.com/JohnnyMorganz/StyLua
-    rev: v2.6.0
+    rev: v2.7.0
     hooks:
       # Prebuilt-binary variant: the default `stylua` hook (language: rust)
       # builds from source and needs a C linker, which isn't available on
