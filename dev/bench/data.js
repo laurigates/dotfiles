@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797795776151,
+  "lastUpdate": 1797796697407,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9195,6 +9195,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.012303740600000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "293328251+laurigates-renovate[bot]@users.noreply.github.com",
+            "name": "laurigates-renovate[bot]",
+            "username": "laurigates-renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "778e95957880da742c7d050c0c074f5c6a5dd1d7",
+          "message": "chore(deps): update pre-commit hook JohnnyMorganz/StyLua to v2.7.0 (#722)\n\nThis PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n|\n[JohnnyMorganz/StyLua](https://redirect.github.com/JohnnyMorganz/StyLua)\n| repository | minor | `v2.6.0` → `v2.7.0` |\n\nNote: The `pre-commit` manager in Renovate is not supported by the\n`pre-commit` maintainers or community. Please do not report any problems\nthere, instead [create a Discussion in the Renovate\nrepository](https://redirect.github.com/renovatebot/renovate/discussions/new)\nif you have any questions.\n\n---\n\n### Release Notes\n\n<details>\n<summary>JohnnyMorganz/StyLua</summary>\n\n###\n[`v2.7.0`](https://redirect.github.com/JohnnyMorganz/StyLua/releases/tag/v2.7.0)\n\n[Compare\nSource](https://redirect.github.com/JohnnyMorganz/StyLua/compare/v2.6.0...v2.7.0)\n\n#### \\[2.7.0] - 2026-12-13\n\n##### Added\n\n- Luau: Added support for `while local` / `while const` condition\nbindings in `while` loops (e.g. `while local line = reader:nextLine() do\n... end`)\n- Added a pre-built binary release for Windows ARM64\n(`stylua-windows-aarch64.zip`)\n([#&#8203;1195](https://redirect.github.com/JohnnyMorganz/StyLua/issues/1195))\n\n##### Fixed\n\n- Fixed a panic when hanging a floor division (`//`) expression, or\nformatting one with comments around the operator, when only the `luau`\nfeature is enabled\n([#&#8203;1190](https://redirect.github.com/JohnnyMorganz/StyLua/issues/1190))\n- Fixed sort requires moving requires above a `local require =\nrequire(...)` statement they depend on: a statement that rebinds\n`require` now stays in place and splits its block\n([#&#8203;993](https://redirect.github.com/JohnnyMorganz/StyLua/issues/993))\n- Fixed `--verify` panicking on hexadecimal floats such as `0x1p4` or\n`0xA.8p0` (Lua 5.2+) and on hexadecimal integers above\n`0x7fffffffffffffff`\n- Fixed `--verify` reporting that the output AST may be different when\nthe input has nested parentheses such as `((x))`\n- Fixed function calls with a multiline anonymous function argument\nbeing expanded when `collapse_simple_statement = \"Input\"`, instead of\nkeeping the function hugged to the call parentheses\n([#&#8203;1175](https://redirect.github.com/JohnnyMorganz/StyLua/issues/1175))\n- Fixed a single-line comment before `do` in a numeric `for` loop, or\nright after the opening parenthesis of a hanging condition, commenting\nout the code that followed it\n([#&#8203;1176](https://redirect.github.com/JohnnyMorganz/StyLua/issues/1176))\n\n***\n\n#### External Contributions\n\n- add support for `while local` and `while const` by\n[@&#8203;annieetang](https://redirect.github.com/annieetang) in\n[#&#8203;1199](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1199)\n- Release a Windows ARM64 binary by\n[@&#8203;TrapsterDK](https://redirect.github.com/TrapsterDK) in\n[#&#8203;1197](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1197)\n- docs: explain parent .styluaignore lookup by\n[@&#8203;EliBot68](https://redirect.github.com/EliBot68) in\n[#&#8203;1202](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1202)\n- Fix floor division panic when only luau feature is enabled by\n[@&#8203;FelixDMxx](https://redirect.github.com/FelixDMxx) in\n[#&#8203;1192](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1192)\n- Fix --verify panicking on hexadecimal floats by\n[@&#8203;maoxor](https://redirect.github.com/maoxor) in\n[#&#8203;1180](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1180)\n- Fix sort requires moving requires above `local require = require(...)`\nby [@&#8203;mkantautas](https://redirect.github.com/mkantautas) in\n[#&#8203;1185](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1185)\n- Fix --verify false positive on nested parentheses by\n[@&#8203;maoxor](https://redirect.github.com/maoxor) in\n[#&#8203;1181](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1181)\n- Fix Docker install snippet (image name must be lowercase) and typos by\n[@&#8203;toyeshhm](https://redirect.github.com/toyeshhm) in\n[#&#8203;1177](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1177)\n- Keep multiline function arguments hugged with Input collapse mode by\n[@&#8203;Lay-quq](https://redirect.github.com/Lay-quq) in\n[#&#8203;1179](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1179)\n- Keep code after a single-line comment before `do` or after `(` by\n[@&#8203;ybai08](https://redirect.github.com/ybai08) in\n[#&#8203;1178](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1178)\n\n#### New Contributors\n\n- [@&#8203;TrapsterDK](https://redirect.github.com/TrapsterDK) made\ntheir first contribution in\n[#&#8203;1197](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1197)\n- [@&#8203;EliBot68](https://redirect.github.com/EliBot68) made their\nfirst contribution in\n[#&#8203;1202](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1202)\n- [@&#8203;FelixDMxx](https://redirect.github.com/FelixDMxx) made their\nfirst contribution in\n[#&#8203;1192](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1192)\n- [@&#8203;maoxor](https://redirect.github.com/maoxor) made their first\ncontribution in\n[#&#8203;1180](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1180)\n- [@&#8203;mkantautas](https://redirect.github.com/mkantautas) made\ntheir first contribution in\n[#&#8203;1185](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1185)\n- [@&#8203;toyeshhm](https://redirect.github.com/toyeshhm) made their\nfirst contribution in\n[#&#8203;1177](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1177)\n- [@&#8203;Lay-quq](https://redirect.github.com/Lay-quq) made their\nfirst contribution in\n[#&#8203;1179](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1179)\n- [@&#8203;ybai08](https://redirect.github.com/ybai08) made their first\ncontribution in\n[#&#8203;1178](https://redirect.github.com/JohnnyMorganz/StyLua/pull/1178)\n\n**Full Changelog**:\n<https://github.com/JohnnyMorganz/StyLua/compare/v2.6.0...v2.7.0>\n\n</details>\n\n---\n\n- [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check\nthis box\n\n---\n\nThis PR has been generated by [Mend Renovate\nCLI](https://redirect.github.com/renovatebot/renovate).\n\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNjQuMSIsInVwZGF0ZWRJblZlciI6IjQ0LjI2NC4xIiwidGFyZ2V0QnJhbmNoIjoibWFpbiIsImxhYmVscyI6WyJkZXBlbmRlbmNpZXMiLCJyZW5vdmF0ZSJdfQ==-->\n\nCo-authored-by: laurigates-renovate[bot] <293328251+laurigates-renovate[bot]@users.noreply.github.com>\nCo-authored-by: Lauri Gates <lauri.gates@gmail.com>",
+          "timestamp": "2026-12-20T19:57:39Z",
+          "tree_id": "5eeee4b9df26a60de5af769e6c060414852717b8",
+          "url": "https://github.com/laurigates/dotfiles/commit/778e95957880da742c7d050c0c074f5c6a5dd1d7"
+        },
+        "date": 1797796697139,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.09515042733333334,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0009887580000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0009256922000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0087100762,
             "unit": "s"
           }
         ]
