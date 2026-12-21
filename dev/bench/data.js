@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797859101733,
+  "lastUpdate": 1797862788876,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9283,6 +9283,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0120490492,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a4651c130891152a743316a5955ce6a7e3d5e6a7",
+          "message": "docs(claude): one package manager per language (#724)\n\nAdds \"One Package Manager per Language\" to\n`~/.claude/rules/dependency-management.md`: bun for\nJavaScript/TypeScript, uv for Python, cargo for Rust, go modules for Go.\nSkills, scripts and troubleshooting notes cover only the chosen manager.\nExceptions: a third-party repo that already uses another manager, and a\nfeature the chosen manager lacks (named in the PR or commit).\n\nPrompted by laurigates/claude-plugins#4142, where a pnpm troubleshooting\nrow was dropped from the disk-usage skill because bun is the JavaScript\nmanager in use.\n\nAfter merge, run `chezmoi apply\n~/.claude/rules/dependency-management.md` from the main checkout.",
+          "timestamp": "2026-12-21T14:18:58Z",
+          "tree_id": "d97718286b62179b78dd838c9be74a6d6cee7111",
+          "url": "https://github.com/laurigates/dotfiles/commit/a4651c130891152a743316a5955ce6a7e3d5e6a7"
+        },
+        "date": 1797862788238,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.08887024633333335,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012520966,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010413704000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0086890386,
             "unit": "s"
           }
         ]
