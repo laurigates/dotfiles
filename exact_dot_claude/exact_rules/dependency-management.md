@@ -7,6 +7,30 @@ reviewed: 2026-09-29
 Tool installation priority (mise → uv → bun → cargo/go → brew) is defined
 once in `~/.claude/CLAUDE.md` § Tool Installation Priority.
 
+## One Package Manager per Language
+
+Use one package manager per language, so there is one lockfile format, one
+cache and one set of commands to know:
+
+| Language | Package manager |
+|---|---|
+| JavaScript / TypeScript | bun |
+| Python | uv |
+| Rust | cargo |
+| Go | go modules |
+
+Don't add a second manager for a language in work you own: no `pnpm`, `npm`,
+`yarn`, `pip` or `poetry` installs, lockfiles, recipes or docs beside the one
+above. The same applies when writing skills, scripts and troubleshooting notes:
+cover the chosen manager, and drop guidance that exists only for another one.
+
+Exceptions:
+
+- **A third-party repo** that already uses another manager: follow its lockfile
+  and contributing guide rather than converting it.
+- **A feature the chosen manager lacks** that the work needs: use the other one
+  for that job, and say in the PR or commit which feature required it.
+
 ## Running With a Specific Version — `mise exec`, Not `mise use`
 
 For a one-off run under a specific runtime version, use
