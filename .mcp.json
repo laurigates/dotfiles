@@ -2,28 +2,17 @@
   "mcpServers": {
     "context7": {
       "command": "bunx",
-      "args": [
-        "-y",
-        "@upstash/context7-mcp"
-      ]
+      "args": ["-y", "@upstash/context7-mcp"]
     },
     "sequential-thinking": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
-      ]
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
     },
     "pal": {
-      "command": "fnox",
+      "command": "sh",
       "args": [
-        "exec",
-        "--only",
-        "GEMINI_API_KEY,OPENAI_API_KEY",
-        "--replace",
-        "--",
-        "uvx",
-        "palaver-mcp-server@latest"
+        "-c",
+        "k=$(command -v fnox >/dev/null 2>&1 && fnox list --complete 2>/dev/null | grep -xE 'GEMINI_API_KEY|OPENAI_API_KEY' | paste -sd, -); if [ -n \"$k\" ]; then exec fnox exec --only \"$k\" --replace -- uvx palaver-mcp-server@latest; fi; exec uvx palaver-mcp-server@latest"
       ],
       "env": {
         "CUSTOM_API_URL": "http://localhost:11434/v1",
@@ -33,10 +22,7 @@
     },
     "playwright": {
       "command": "bunx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ]
+      "args": ["-y", "@playwright/mcp@latest"]
     },
     "github": {
       "command": "sh",
