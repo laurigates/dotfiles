@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-04
+reviewed: 2026-12-22
 ---
 
 # Readable, Copy-Paste-Safe Shell Commands
@@ -13,6 +13,10 @@ copy-paste:
   is harmless; whitespace inside a backslash continuation is not.
 - **Chain inline, never with backslash-newline:** ` && ` (stop on first
   failure), ` ; ` (continue regardless), ` | ` (pipe).
+- **Several commands for Lauri to paste are one line in one code block**, chained
+  with ` && `. Put a destructive step (delete, reset, force) after the step it
+  depends on, so it runs only if that step succeeded:
+  `git push -u origin <branch> && git branch -D <backup-branch>`.
 - **No indentation inside the code fence** beyond what the command requires.
 - **Genuinely multi-line content** (heredoc body, long script, nested
   `jq`/`awk`): write it to a file with one command, run the file with another.
