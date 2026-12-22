@@ -27,6 +27,9 @@ CHEZMOI_DIR="$(dirname "$SCRIPT_DIR")"
 cd "$CHEZMOI_DIR" || exit 1
 
 MARKETPLACE_DIR="${CLAUDE_PLUGINS_MARKETPLACE_DIR:-$HOME/.claude/plugins/marketplaces/laurigates-claude-plugins}"
+# Plugins sit in plugins/ since laurigates/claude-plugins#3087, at the root before.
+PLUGINS_DIR="$MARKETPLACE_DIR"
+[[ -d "$MARKETPLACE_DIR/plugins" ]] && PLUGINS_DIR="$MARKETPLACE_DIR/plugins"
 
 # Canonical alias: read from the marketplace manifest when present, else the
 # repo-identity default. The repo is laurigates/claude-plugins -> alias name.
@@ -106,7 +109,7 @@ check_plugin_existence() {
     local missing="" plugin
     while IFS= read -r plugin; do
         [[ -z "$plugin" ]] && continue
-        if [[ ! -d "$MARKETPLACE_DIR/$plugin" ]]; then
+        if [[ ! -d "$PLUGINS_DIR/$plugin" ]]; then
             missing+="$plugin"$'\n'
         fi
     done <<< "$refs"
@@ -128,10 +131,10 @@ check_plugin_existence() {
 build_command_index() {
     # Bare skill/command names across all plugins, one per line.
     local d f
-    for d in "$MARKETPLACE_DIR"/*/skills/*/; do
+    for d in "$PLUGINS_DIR"/*/skills/*/; do
         [[ -d "$d" ]] && basename "$d"
     done
-    for f in "$MARKETPLACE_DIR"/*/commands/*.md; do
+    for f in "$PLUGINS_DIR"/*/commands/*.md; do
         [[ -e "$f" ]] && basename "$f" .md
     done
     printf '%s\n' "${BUILTIN_COMMANDS[@]}"
@@ -142,8 +145,8 @@ resolve_command() {
     local cmd="$1"
     if [[ "$cmd" == *:* ]]; then
         local plugin="${cmd%%:*}" name="${cmd#*:}"
-        [[ -d "$MARKETPLACE_DIR/$plugin/skills/$name" ]] && return 0
-        [[ -f "$MARKETPLACE_DIR/$plugin/commands/$name.md" ]] && return 0
+        [[ -d "$PLUGINS_DIR/$plugin/skills/$name" ]] && return 0
+        [[ -f "$PLUGINS_DIR/$plugin/commands/$name.md" ]] && return 0
         return 1
     fi
     grep -qxF "$cmd" <<< "$COMMAND_INDEX"
