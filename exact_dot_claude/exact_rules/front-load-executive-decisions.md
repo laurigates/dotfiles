@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-26
+reviewed: 2026-12-22
 ---
 
 # Front-Load Executive Decisions
@@ -68,6 +68,20 @@ then ask them together:
   it now, defer or drop.
 - Keep working on recommended options that can be undone while the answers
   arrive, and act on each answer as it comes.
+
+## What to recommend
+
+From Lauri's own reasons for picking against the recommendation (2026-12-22):
+
+- **Do small work now.** Recommend acting over deferring when the blast radius is
+  known and manageable. Deferred small changes get lost, drift and need
+  rebasing. Recommend waiting only for a concrete reason, and name it.
+- **Fix the cause.** Recommend the complete fix and offer the stopgap as the
+  alternative. This is about which option to recommend; once one is picked,
+  `decision-defaults.md` keeps the work inside it.
+- **Ready means review.** Recommend marking a draft PR ready unless a review
+  would be wasted. Where automation merges ready PRs, first make sure something
+  else holds a merge that has to wait.
 
 When the same question gets front-loaded across multiple sessions, promote the
 answer into `decision-defaults.md` so it stops being asked.
