@@ -26,8 +26,8 @@ verbatim from the skill body — edit both copies together.
 
 ## Rebase or squash — the PR decides, not the button
 
-The method comes from claude-plugins `git-plugin/scripts/pr-merge-method.py`,
-whose rule table is `git-plugin/skills/github-pr-title/merge-strategies.md`.
+The method comes from claude-plugins `plugins/git-plugin/scripts/pr-merge-method.py`,
+whose rule table is `plugins/git-plugin/skills/github-pr-title/merge-strategies.md`.
 Two or more independent conventional commits rebase; everything else squashes,
 including single commits, merge-synced branches, fixups and bot PRs. Commits that
 all share one `type(scope)` count as a single concern and squash (`single_concern`),

@@ -350,9 +350,9 @@ ghpc() {
 }
 
 # ---- recommended merge method (ghm, and the ghrp mismatch warning) ----
-# METHOD from claude-plugins' git-plugin/scripts/pr-merge-method.py: the rule
+# METHOD from claude-plugins' plugins/git-plugin/scripts/pr-merge-method.py: the rule
 # table behind the merge-method check run and the git-plugin `gh pr merge` hook
-# (git-plugin/skills/github-pr-title/merge-strategies.md). The newest installed
+# (plugins/git-plugin/skills/github-pr-title/merge-strategies.md). The newest installed
 # git-plugin's copy is used; without one, the PR's merge:rebase / merge:squash
 # label (set by the check, or by a human as an override) decides.
 #   _gh_merge_method <repo|""> <num> → prints rebase|squash, or nothing
