@@ -1,8 +1,8 @@
 ---
 id: PRD-001
 created: 2026-04-07
-modified: 2026-04-07
-status: Draft
+modified: 2026-12-22
+status: Accepted
 version: "1.0"
 relates-to: []
 github-issues: []
