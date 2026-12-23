@@ -48,7 +48,9 @@ cat >"$WORK/fx/search.json" <<'EOF'
  {"number": 4, "repository": {"nameWithOwner": "example-org/titlefail"}},
  {"number": 5, "repository": {"nameWithOwner": "example-org/titlewait"}},
  {"number": 6, "repository": {"nameWithOwner": "example-org/wfonly"}},
- {"number": 7, "repository": {"nameWithOwner": "example-org/onboard"}}]
+ {"number": 7, "repository": {"nameWithOwner": "example-org/onboard"}},
+ {"number": 8, "repository": {"nameWithOwner": "example-org/synced"}},
+ {"number": 9, "repository": {"nameWithOwner": "example-org/synctitle"}}]
 EOF
 
 STABILITY='{"__typename": "StatusContext", "context": "renovate/stability-days", "state": "SUCCESS"}'
@@ -90,6 +92,17 @@ cat >"$WORK/fx/pr-7.json" <<EOF
  "body": "Welcome to Renovate! This is an onboarding PR.", "statusCheckRollup": [$STABILITY]}
 EOF
 
+# Config-sync PRs have no update table. #8 has real CI, #9 only a title check.
+sync_pr() {
+    cat >"$WORK/fx/pr-$1.json" <<EOF
+{"number": $1, "title": "chore(claude): reconcile config for argo-cd", "isDraft": false,
+ "author": {"login": "app/config-sync"}, "mergeStateStatus": "CLEAN", "mergeable": "MERGEABLE",
+ "body": "Reconciles the config.", "statusCheckRollup": $2}
+EOF
+}
+sync_pr 8 "[$CI_TEST]"
+sync_pr 9 "[$TITLE_CHECK]"
+
 # --- Stub gh ---------------------------------------------------------------
 # Logs one line of arguments per call. `search prs` returns the five PRs,
 # `pr view <n>` returns that PR's fixture, anything else fails loudly.
@@ -112,7 +125,9 @@ OUT=""
 # With no argument the recipe's default `platform` applies.
 triage() {
     local log="$WORK/gh.log" args=(example-org app/renovate 2)
+    # Later parameters are positional, so sync_authors needs a platform before it.
     [ "$#" -gt 0 ] && args+=("$1")
+    [ "$#" -gt 1 ] && args+=("$2")
     : >"$log"
     if ! OUT=$(GH_LOG="$log" GH_FX="$WORK/fx" PATH="$WORK/bin:$PATH" \
         just --justfile "$JUST_DIR/justfile" --working-directory "$WORK" renovate-triage "${args[@]}" 2>&1); then
@@ -120,11 +135,11 @@ triage() {
         printf '  %s\n' "${OUT//$'\n'/$'\n'  }"
         return 1
     fi
-    # Seven `pr view` calls in the log show the stub answered, not a real gh.
+    # Nine `pr view` calls in the log show the stub answered, not a real gh.
     local views
-    views=$(grep -cE '^pr view [1-7] ' "$log")
-    if [ "$views" -ne 7 ]; then
-        echo "FAIL: expected 7 \`gh pr view\` calls through the stub, logged $views"
+    views=$(grep -cE '^pr view [1-9] ' "$log")
+    if [ "$views" -ne 9 ]; then
+        echo "FAIL: expected 9 \`gh pr view\` calls through the stub, logged $views"
         return 1
     fi
 }
@@ -176,6 +191,19 @@ if triage; then
         echo "FAIL: example-org/onboard#7 is not in HOLD-platform: ${line:-<no line>}"; fail=1
     fi
     lacks "platform onboarding PR gets no merge line" "gh pr merge 7 -R example-org/onboard"
+else
+    fail=1
+fi
+
+# --- Config-sync PRs ---------------------------------------------------------
+if triage 'argo-?cd' app/config-sync; then
+    has "config-sync PR with real CI gets a merge line" "gh pr merge 8 -R example-org/synced --squash --delete-branch"
+    lacks "config-sync PR with only a title check gets no merge line" "gh pr merge 9 -R example-org/synctitle"
+else
+    fail=1
+fi
+if triage 'argo-?cd'; then
+    lacks "the same PR by another author is not treated as config sync" "gh pr merge 8 -R example-org/synced"
 else
     fail=1
 fi
