@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797929765932,
+  "lastUpdate": 1798010196367,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9371,6 +9371,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.010132116399999998,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "495ab2ed2a42519cb5f6e196a6d97b483ce2b39a",
+          "message": "chore(claude): follow the claude-plugins move into plugins/ (#729)\n\nRefs laurigates/claude-plugins#3087\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JkCD9BwTjKgG8Tnq3hKGW4",
+          "timestamp": "2026-12-23T07:15:53Z",
+          "tree_id": "1e97ee01fbab72ee44bcd7a75a73361fe00e580f",
+          "url": "https://github.com/laurigates/dotfiles/commit/495ab2ed2a42519cb5f6e196a6d97b483ce2b39a"
+        },
+        "date": 1798010195869,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.086568503,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.001139262,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.000953554,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0096841914,
             "unit": "s"
           }
         ]
