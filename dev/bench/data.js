@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798012615633,
+  "lastUpdate": 1798039246331,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9459,6 +9459,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0118345284,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "28993d122c3c46a2e34e82fe99662e82d54165b9",
+          "message": "chore(claude): keep session transcripts for 180 days (#730)\n\nPins `cleanupPeriodDays: 180` in the Claude Code settings overlay. The\nkey was unset, so the documented default of 30 days applied.\n\n`friction-learner`, `session-distill` and the skill-usage report all\nread the transcripts. An operation repeated every month or two never\nappears twice in a 30-day window, so nothing can flag it as a candidate\nfor a skill.\n\n**Disk:** `~/.claude/projects` was 3.7 GB on 2026-12-23 (`du -sh`), so\nexpect several times that once 180 days accumulate. The setting also\ncovers `file-history/`, `debug/`, `plans/` and `paste-cache/`\n([docs](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically)).\nThe docs state a minimum of 1 and no maximum.\n\n**Checked:** `tests/test-claude-config.sh` passes (13), shellcheck is\nclean, and running the script over a settings file with\n`cleanupPeriodDays: 30` gives 180 with the other keys unchanged. Not\nchecked: that Claude Code honours 180 at runtime.\n\nTakes effect on each machine at its next `chezmoi apply`.",
+          "timestamp": "2026-12-23T17:20:07+02:00",
+          "tree_id": "212219d92d275140602b5e0420f7353df89d9e65",
+          "url": "https://github.com/laurigates/dotfiles/commit/28993d122c3c46a2e34e82fe99662e82d54165b9"
+        },
+        "date": 1798039245815,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.11034727166666668,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012325962000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010321126000000002,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.009889397400000001,
             "unit": "s"
           }
         ]
