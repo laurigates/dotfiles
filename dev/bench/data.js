@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798056731814,
+  "lastUpdate": 1798058044496,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9591,6 +9591,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.024267514400000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8431f26168c1bd11263d0e69522c7743a7f90cb3",
+          "message": "feat(just): classify config-sync PRs in renovate-triage (#732)\n\n`just -g renovate-triage` now lists and sorts PRs from the bot that\nreconciles Claude Code config. They have no update table, so the recipe\ncould not judge them and a bulk merge had to sort them by hand.\n\nA config-sync PR is SAFE when nothing is red or running and at least one\nreal CI check passed. With only a PR-title check it is `HOLD-nochecks`,\nas for Renovate PRs. The new `sync_authors` parameter comes last, so\nexisting calls keep working.\n\n**Checked:** `test-renovate-triage-buckets.sh` (23 assertions, new cases\nfor a tested, an untested and a differently authored PR),\n`test-renovate-triage-archived.sh`, `test-just-completion.sh` and\nshellcheck pass. The recipe was run against a stub `gh`, not live.",
+          "timestamp": "2026-12-23T20:30:46Z",
+          "tree_id": "524c23b969ad5d35fcdef0da8584f186b470f094",
+          "url": "https://github.com/laurigates/dotfiles/commit/8431f26168c1bd11263d0e69522c7743a7f90cb3"
+        },
+        "date": 1798058044096,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.14476755633333335,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.001736106,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0014345672,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0139185734,
             "unit": "s"
           }
         ]
