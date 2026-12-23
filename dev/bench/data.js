@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798042619027,
+  "lastUpdate": 1798056731814,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9547,6 +9547,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0071849570000000005,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "e617aa97e010f5121c01eb1ed488dfcde5d18d57",
+          "message": "docs(claude): name the holds that stop an automated merge\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JkCD98syoepQ26ECHNA3SJ",
+          "timestamp": "2026-12-23T22:09:53+02:00",
+          "tree_id": "95be9c016f797c51e761f875bce2b21de4a5d353",
+          "url": "https://github.com/laurigates/dotfiles/commit/e617aa97e010f5121c01eb1ed488dfcde5d18d57"
+        },
+        "date": 1798056731454,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.11200308566666668,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0013384776,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.001083699,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.024267514400000002,
             "unit": "s"
           }
         ]
