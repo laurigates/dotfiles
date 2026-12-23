@@ -202,6 +202,9 @@ read -r -d '' overlay <<'OVERLAY' || true
     ],
     "ask": [
       "Edit(**/CHANGELOG.md)",
+      "mcp__claude_ai_Gmail_*__forward",
+      "mcp__claude_ai_Gmail_*__reply",
+      "mcp__claude_ai_Gmail_*__send_message",
       "mcp__podio-mcp__delete_comment",
       "mcp__podio-mcp__delete_item",
       "mcp__podio-mcp__delete_item_by_app_item_id",
