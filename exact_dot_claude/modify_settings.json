@@ -48,6 +48,14 @@
 # reject it and skip this whole settings file, and the SchemaStore schema in
 # "$schema" does not accept it yet; the object form works on every version
 # (code.claude.com/docs/en/settings-reference#attribution).
+#
+# cleanupPeriodDays keeps session transcripts for 180 days instead of the
+# default 30. friction-learner, session-distill and skill-usage reports read
+# them, and an operation repeated every month or two never shows up twice in a
+# 30-day window. ~/.claude/projects was 3.7 GB before the change
+# (`du -sh ~/.claude/projects`, 2026-12-23). The same setting also governs
+# file-history, debug, plans and paste-cache
+# (code.claude.com/docs/en/claude-directory#cleaned-up-automatically).
 set -euo pipefail
 
 current="$(cat)"
@@ -57,6 +65,7 @@ read -r -d '' overlay <<'OVERLAY' || true
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "skillListingBudgetFraction": 0.1,
+  "cleanupPeriodDays": 180,
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
