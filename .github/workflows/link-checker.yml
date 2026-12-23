@@ -166,7 +166,7 @@ jobs:
 
       - name: Open, update or close the broken-links issue (scheduled run)
         if: ${{ !cancelled() && steps.body.outcome == 'success' }}
-        uses: laurigates/.github/.github/actions/script-to-issue@main
+        uses: laurigates/.github/.github/actions/script-to-issue@5a27700fda081bc04f2dc61e0143ddfd0d012143 # main
         with:
           label: broken-links
           color: ededed
