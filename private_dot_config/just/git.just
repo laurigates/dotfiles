@@ -615,7 +615,7 @@ merge-method-rollout owner="laurigates" days="90" apply="false":
 
     body = ("Adds the merge-method caller: a non-required `merge-method` check run that names the merge "
             "button to press (rebase or squash), plus a matching `merge:rebase` / `merge:squash` label. "
-            "The rule table is laurigates/claude-plugins `git-plugin/skills/github-pr-title/merge-strategies.md`; "
+            "The rule table is laurigates/claude-plugins `plugins/git-plugin/skills/github-pr-title/merge-strategies.md`; "
             "a human-applied `merge:*` label overrides it.")
     content = base64.b64encode(CALLER.encode()).decode()
     failed = 0

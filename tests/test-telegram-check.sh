@@ -40,7 +40,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
 SCRIPT="$REPO_DIR/dot_local/bin/executable_telegram-check"
 MARKETPLACE_DIR="${CLAUDE_PLUGINS_MARKETPLACE_DIR:-$HOME/.claude/plugins/marketplaces/laurigates-claude-plugins}"
-HOOK="${SECRET_PROTECTION_HOOK:-$MARKETPLACE_DIR/hooks-plugin/hooks/secret-protection.sh}"
+# Plugins sit in plugins/ since laurigates/claude-plugins#3087, at the root before.
+PLUGINS_DIR="$MARKETPLACE_DIR"
+[[ -d "$MARKETPLACE_DIR/plugins" ]] && PLUGINS_DIR="$MARKETPLACE_DIR/plugins"
+HOOK="${SECRET_PROTECTION_HOOK:-$PLUGINS_DIR/hooks-plugin/hooks/secret-protection.sh}"
 
 # A fake token that matches no real token format.
 FAKE_TOKEN="000000-fake-telegram-token-for-tests"
