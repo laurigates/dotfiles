@@ -134,90 +134,54 @@ jobs:
               body: report
             });
 
-      - name: Create issue for broken links (scheduled run)
-        if: always() && github.event_name == 'schedule' && steps.recheck.outputs.confirmed == 'true'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const fs = require('fs');
-            let body = '## 🔗 Weekly Link Check Found Broken Links\n\n';
-
-            if (fs.existsSync('lychee-report.md')) {
-              const content = fs.readFileSync('lychee-report.md', 'utf8');
-              body += content;
-            }
-
-            body += '\n\n---\n';
-            body += 'Every link above failed twice: once in the sweep, once in a re-check a minute later.\n\n';
-            body += `Detected in scheduled run: ${context.runId}\n`;
-            body += `Run URL: ${process.env.GITHUB_SERVER_URL}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-
-            // Check if an issue already exists. listForRepo also returns pull
-            // requests, which must not be commented on as if they were reports.
-            const issues = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              labels: 'documentation,broken-links'
-            });
-            const open = issues.data.filter((i) => !i.pull_request);
-
-            if (open.length === 0) {
-              // Create new issue
-              await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title: '🔗 Broken Links Detected in Documentation',
-                body: body,
-                labels: ['documentation', 'broken-links', 'automated']
-              });
-            } else {
-              // Update existing issue
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: open[0].number,
-                body: `### New broken links detected\n\n${body}`
-              });
-            }
-
-      # Without this the report is write-only: an issue opened for one bad week
-      # stays open after the links recover, and every later failure piles onto
-      # it. Close it once a sweep comes back clean.
-      - name: Close broken-link issue when the sweep is clean (scheduled run)
+      # An empty body means a clean sweep: the next step then closes the open
+      # report instead of adding to it.
+      - name: Write the issue body (scheduled run)
+        id: body
         # steps.lychee.outcome guards the `failIfEmpty` case: a broken glob
         # reports exit_code 0 while failing the step, and must not read as
         # "no broken links".
-        if: always() && github.event_name == 'schedule' && steps.lychee.outcome == 'success' && (steps.lychee.outputs.exit_code == '0' || steps.recheck.outputs.confirmed == 'false')
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const issues = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              labels: 'documentation,broken-links'
-            });
-            const open = issues.data.filter((i) => !i.pull_request);
+        if: >-
+          !cancelled() && github.event_name == 'schedule' && (steps.recheck.outputs.confirmed == 'true'
+          || (steps.lychee.outcome == 'success' && (steps.lychee.outputs.exit_code == '0' || steps.recheck.outputs.confirmed == 'false')))
+        env:
+          CONFIRMED: ${{ steps.recheck.outputs.confirmed }}
+        run: |
+          body="$RUNNER_TEMP/broken-links.md"
+          : > "$body"
+          if [ "$CONFIRMED" = "true" ]; then
+            {
+              echo "## 🔗 Weekly Link Check Found Broken Links"
+              echo
+              # An issue body holds at most 65536 characters.
+              if [ -f lychee-report.md ]; then head -c 60000 lychee-report.md; fi
+              echo
+              echo
+              echo "---"
+              echo "Every link above failed twice: once in the sweep, once in a re-check a minute later."
+              echo
+              echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            } > "$body"
+          fi
 
-            const runUrl = `${process.env.GITHUB_SERVER_URL}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            for (const issue of open) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                body: `### ✅ All links healthy\n\nThe scheduled sweep found no broken links, so this report no longer has anything actionable.\n\nRun URL: ${runUrl}`
-              });
-              await github.rest.issues.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                state: 'closed',
-                state_reason: 'completed'
-              });
-            }
+      - name: Open, update or close the broken-links issue (scheduled run)
+        if: ${{ !cancelled() && steps.body.outcome == 'success' }}
+        uses: laurigates/.github/.github/actions/script-to-issue@main
+        with:
+          label: broken-links
+          color: ededed
+          description: Report of the weekly link check
+          title: 🔗 Broken Links Detected in Documentation
+          title-prefix: 🔗 Broken Links Detected in Documentation
+          rolling: 'true'
+          script: cat "$RUNNER_TEMP/broken-links.md"
+          extra-labels: documentation,automated
+          processing: |
+            ## Processing
+
+            - **Processed by:** the repo owner, or an agent asked to act on this report.
+            - **Completed means:** every listed link is fixed, replaced or excluded in the workflow.
+            - **Closes:** automatically on the next clean weekly run. Until then each run with broken links adds a comment.
 
       - name: Upload link check report
         if: always()
