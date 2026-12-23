@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798039246331,
+  "lastUpdate": 1798042619027,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9503,6 +9503,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.009889397400000001,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "10a0a17ca0bb695f37d0d82631de92290a029b7a",
+          "message": "feat(claude): merge machine-local ask rules into settings (#731)\n\nclaude.ai connectors load in every project, so rules that ask before\nsending mail belong in the user settings. Their tool names contain\naccount-specific IDs, which should not be in a public repo.\n\n- `modify_settings.json` appends `permissions.ask` rules from the\nuntracked file\n`${XDG_CONFIG_HOME:-~/.config}/claude-local/permissions.json`, for\nexample `{\"ask\": [\"mcp__claude_ai_Gmail_<id>__send_message\"]}`.\n- No file: nothing is added. A malformed file, or a key other than\n`ask`, fails the apply, so rules are never dropped silently.\n- Wildcard rules for `send_message`, `reply` and `forward` on suffixed\nGmail connectors remain as a fallback for machines without the file.\n\n`tests/test-claude-config.sh`: 20 passed, 0 failed. Seven of these cover\nthe local file. The tests never read the real one.\n\n**Pending verification:** the wildcard fallback. The [permissions\ndocs](https://code.claude.com/docs/en/permissions) show no example of a\nglob inside the server name of an ask rule. The rules from the local\nfile use exact names and do not depend on it.",
+          "timestamp": "2026-12-23T18:16:09+02:00",
+          "tree_id": "894a4b52fdaf9135cd11c326e883ac390ed14022",
+          "url": "https://github.com/laurigates/dotfiles/commit/10a0a17ca0bb695f37d0d82631de92290a029b7a"
+        },
+        "date": 1798042618802,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.08762892200000001,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0009317668000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.000798472,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0071849570000000005,
             "unit": "s"
           }
         ]
