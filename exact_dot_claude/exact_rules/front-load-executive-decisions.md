@@ -69,6 +69,9 @@ then ask them together:
 - Keep working on recommended options that can be undone while the answers
   arrive, and act on each answer as it comes.
 
+When the same question gets front-loaded across multiple sessions, promote the
+answer into `decision-defaults.md` so it stops being asked.
+
 ## What to recommend
 
 From Lauri's own reasons for picking against the recommendation (2026-12-22):
@@ -80,8 +83,6 @@ From Lauri's own reasons for picking against the recommendation (2026-12-22):
   alternative. This is about which option to recommend; once one is picked,
   `decision-defaults.md` keeps the work inside it.
 - **Ready means review.** Recommend marking a draft PR ready unless a review
-  would be wasted. Where automation merges ready PRs, first make sure something
-  else holds a merge that has to wait.
-
-When the same question gets front-loaded across multiple sessions, promote the
-answer into `decision-defaults.md` so it stops being asked.
+  would be wasted. Where automation merges ready PRs, a merge that has to wait
+  first needs a hold that automation respects: a hold label it checks, a required
+  check, or a requested reviewer.
