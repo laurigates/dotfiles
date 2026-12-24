@@ -1,0 +1,12 @@
+{
+  "editor.formatOnSave": true,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "[lua]": {
+    "editor.defaultFormatter": "johnnymorganz.stylua"
+  },
+  "[markdown]": {
+    "files.trimTrailingWhitespace": false
+  }
+}
