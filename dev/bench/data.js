@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798088869718,
+  "lastUpdate": 1798134163460,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9679,6 +9679,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0104156842,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7b6fa508f1398847d6191abc8dcd5dcdf9cf69c1",
+          "message": "chore(claude): enable video-plugin at user scope (#735)\n\nEnables `video-plugin` for every session. Trailers and demo videos are\nmade in app repos that do not enable the plugin themselves, so its\nskills, including the new `video-demo-trailer`, could not load there.\n\nThe plugin's skill descriptions are added to every session's skill list.\n`tests/test-claude-config.sh` passes. Takes effect at the next `chezmoi\napply`; `video-demo-trailer` also needs the next claude-plugins release.",
+          "timestamp": "2026-12-24T19:41:53+02:00",
+          "tree_id": "1bb0c2db92c0659158fca718bf59152209dddcd8",
+          "url": "https://github.com/laurigates/dotfiles/commit/7b6fa508f1398847d6191abc8dcd5dcdf9cf69c1"
+        },
+        "date": 1798134162773,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.16536921833333335,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0014499538000000002,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0011276806000000002,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.018541201200000003,
             "unit": "s"
           }
         ]
