@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798058044496,
+  "lastUpdate": 1798088869718,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9635,6 +9635,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0139185734,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a7857fc6a6c9ae12bc023ef5622c8ece9e3bb562",
+          "message": "chore(claude): enable finops-plugin at user scope (#733)\n\nEnables `finops-plugin` for every session.\n\nIts `finops-cost-optimize` skill answers questions about GitHub Actions\nspend across all repos. Those are asked from workspaces such as\n`~/repos/laurigates` that have no project settings of their own, so the\nskill could not load there.\n\nThe plugin's skill descriptions are added to every session's skill list.\n`tests/test-claude-config.sh` passes. Takes effect at the next `chezmoi\napply`.\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-24T07:07:00+02:00",
+          "tree_id": "a04e254885db2dd85754c4d6c2207307b6a441e6",
+          "url": "https://github.com/laurigates/dotfiles/commit/a7857fc6a6c9ae12bc023ef5622c8ece9e3bb562"
+        },
+        "date": 1798088869255,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.09859781033333333,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0013561708000000001,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010447858000000002,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0104156842,
             "unit": "s"
           }
         ]
