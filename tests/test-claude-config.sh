@@ -16,7 +16,10 @@
 #      target on stdin and takes stdout as the new target) exits 0 and prints
 #      valid, non-empty JSON for an empty-object target and for an empty one
 #      (chezmoi passes empty stdin when ~/.claude/settings.json is missing).
-#   3. Controls: each check is run on planted bad input and must fail there,
+#   3. modify_settings.json appends the ask rules in the machine-local
+#      claude-local/permissions.json, and exits non-zero when it is malformed.
+#      Every run points XDG_CONFIG_HOME away from the real one.
+#   4. Controls: each check is run on planted bad input and must fail there,
 #      and on planted good input and must pass, so a checker that cannot fail
 #      (or cannot pass) is caught.
 #
@@ -87,13 +90,16 @@ check_skills() {
     return "$rc"
 }
 
+# Config home the modify_ script sees; the default has no local rules file.
+LOCAL_CONFIG=/nonexistent
+
 # check_settings SCRIPT — run the modify_ script on `{}` and on empty stdin;
 # each run must exit 0 and print valid, non-empty JSON.
 check_settings() {
     local script="$1" rc=0 input label out
     for input in '{}' ''; do
         label="${input:-<empty>}"
-        if ! out=$(printf '%s' "$input" | bash "$script" 2>&1); then
+        if ! out=$(printf '%s' "$input" | XDG_CONFIG_HOME="$LOCAL_CONFIG" bash "$script" 2>&1); then
             echo "  target $label: script exited non-zero: $out"; rc=1; continue
         fi
         if [ -z "$out" ]; then
@@ -104,6 +110,20 @@ check_settings() {
         fi
     done
     return "$rc"
+}
+
+# check_local_ask CONTENT RULE — with CONTENT as the local rules file, the
+# script must succeed, list RULE exactly once in permissions.ask, and keep the
+# overlay's own ask rules.
+check_local_ask() {
+    local dir out
+    dir=$(mktemp -d "$WORK/local.XXXXXX")
+    mkdir "$dir/claude-local"
+    printf '%s' "$1" >"$dir/claude-local/permissions.json"
+    out=$(printf '{}' | XDG_CONFIG_HOME="$dir" bash "$SETTINGS_SCRIPT" 2>&1) || { echo "  $out"; return 1; }
+    jq -e --arg rule "$2" '.permissions.ask
+        | (map(select(. == $rule)) | length) == 1
+          and index("Edit(**/CHANGELOG.md)") != null' <<<"$out" >/dev/null
 }
 
 # expect NAME WANT CMD... — run a check, compare its exit status to WANT
@@ -162,6 +182,16 @@ expect "control: modify script printing valid JSON passes" pass check_settings "
 expect "control: modify script printing invalid JSON fails" fail check_settings "$WORK/bad-json.sh"
 expect "control: modify script printing nothing fails" fail check_settings "$WORK/no-output.sh"
 expect "control: modify script exiting non-zero fails" fail check_settings "$WORK/exit-3.sh"
+
+# --- Machine-local ask rules -------------------------------------------------
+
+expect "local rules: a rule is appended to permissions.ask" pass check_local_ask '{"ask": ["mcp__planted__send"]}' mcp__planted__send
+expect "local rules: a rule the overlay already has is not repeated" pass check_local_ask '{"ask": ["Edit(**/CHANGELOG.md)"]}' 'Edit(**/CHANGELOG.md)'
+expect "local rules: an absent rule is reported" fail check_local_ask '{"ask": []}' mcp__planted__send
+expect "local rules: invalid JSON fails" fail check_local_ask '{"ask": [' 'Edit(**/CHANGELOG.md)'
+expect "local rules: an empty file fails" fail check_local_ask '' 'Edit(**/CHANGELOG.md)'
+expect "local rules: a non-string rule fails" fail check_local_ask '{"ask": [1]}' 'Edit(**/CHANGELOG.md)'
+expect "local rules: a key other than ask fails" fail check_local_ask '{"ask": [], "deny": ["x"]}' 'Edit(**/CHANGELOG.md)'
 
 echo
 echo "claude config: $pass_count passed, $fail_count failed"

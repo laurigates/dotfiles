@@ -56,6 +56,13 @@
 # (`du -sh ~/.claude/projects`, 2026-12-23). The same setting also governs
 # file-history, debug, plans and paste-cache
 # (code.claude.com/docs/en/claude-directory#cleaned-up-automatically).
+#
+# Ask rules that name account-specific tools (a claude.ai connector's ID) stay
+# out of this public repo. They are read from the untracked file
+# ${XDG_CONFIG_HOME:-~/.config}/claude-local/permissions.json, for example
+# {"ask": ["mcp__claude_ai_Gmail_<id>__send_message"]}, and appended to
+# permissions.ask. A missing file adds nothing. A malformed one, or one with a
+# key other than "ask", fails the apply, so its rules are never dropped silently.
 set -euo pipefail
 
 current="$(cat)"
@@ -211,6 +218,9 @@ read -r -d '' overlay <<'OVERLAY' || true
     ],
     "ask": [
       "Edit(**/CHANGELOG.md)",
+      "mcp__claude_ai_Gmail_*__forward",
+      "mcp__claude_ai_Gmail_*__reply",
+      "mcp__claude_ai_Gmail_*__send_message",
       "mcp__podio-mcp__delete_comment",
       "mcp__podio-mcp__delete_item",
       "mcp__podio-mcp__delete_item_by_app_item_id",
@@ -399,4 +409,19 @@ read -r -d '' overlay <<'OVERLAY' || true
 }
 OVERLAY
 
-jq -n --argjson cur "$current" --argjson ov "$overlay" '$cur * $ov'
+local_rules="${XDG_CONFIG_HOME:-$HOME/.config}/claude-local/permissions.json"
+local_ask='[]'
+if [ -e "$local_rules" ]; then
+  local_ask="$(jq -cs '
+    if length == 1 and (.[0] | type == "object" and keys == ["ask"]
+        and (.ask | type == "array" and all(.[]; type == "string")))
+    then .[0].ask
+    else error("expected {\"ask\": [\"<rule>\", ...]} and no other key")
+    end' "$local_rules")" || {
+    echo "modify_settings.json: invalid $local_rules" >&2
+    exit 1
+  }
+fi
+
+jq -n --argjson cur "$current" --argjson ov "$overlay" --argjson ask "$local_ask" \
+  '$cur * $ov | .permissions.ask += ($ask - .permissions.ask)'
