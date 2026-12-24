@@ -320,6 +320,7 @@ read -r -d '' overlay <<'OVERLAY' || true
     "bevy-plugin@laurigates-claude-plugins": false,
     "blog-plugin@laurigates-claude-plugins": false,
     "finops-plugin@laurigates-claude-plugins": true,
+    "video-plugin@laurigates-claude-plugins": true,
     "home-assistant-plugin@laurigates-claude-plugins": false,
     "langchain-plugin@laurigates-claude-plugins": false,
     "networking-plugin@laurigates-claude-plugins": false,
