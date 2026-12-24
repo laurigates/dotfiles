@@ -290,7 +290,7 @@ pr-todo:
       printf '%-40s %-7s %-24s %s\n' "$repo" "$num" "$reason" "$title"
     done
 
-# Classify open Renovate PRs into SAFE vs HOLD buckets and print merge lines. Read-only.
+# Classify open Renovate and config-sync PRs into SAFE vs HOLD buckets and print merge lines. Read-only.
 #
 # Every PR is fetched with `gh pr view` (the search index lags, so search is only
 # used to enumerate). SAFE means all of: mergeable and not BLOCKED, no failing or
@@ -312,6 +312,10 @@ pr-todo:
 # whose only passing checks are of those kinds is HOLD-nochecks (#532). A failing
 # or pending PR-title check still holds the PR as HOLD-failing or HOLD-pending.
 #
+# PRs by `sync_authors` (the bot that reconciles Claude Code config) have no
+# update table, so the bump-size, runtime and platform tests do not apply. They
+# are SAFE when nothing is red or running and a real CI check passed.
+#
 # PRs in archived repos are left out of the search (`--archived=false`): an
 # archived repo is read-only, so its PRs can be neither merged nor closed, and
 # counting them inflated every bucket (#538). `renovate-risk` lists them
@@ -326,13 +330,14 @@ pr-todo:
 # the recipe cannot see what a check covers, and a platform component whose title
 # `platform` does not match still lands here.
 [group: "git"]
-renovate-triage owners="ForumViriumHelsinki laurigates" authors="app/fvh-renovate-bot app/laurigates-renovate" jobs="8" platform='\b(argo-?cd|argo-rollouts|argo-workflows|cert-manager|external-dns|external-secrets|ingress-nginx|envoy-gateway|traefik|istio|cilium|relay-proxy)\b':
+renovate-triage owners="ForumViriumHelsinki laurigates" authors="app/fvh-renovate-bot app/laurigates-renovate" jobs="8" platform='\b(argo-?cd|argo-rollouts|argo-workflows|cert-manager|external-dns|external-secrets|ingress-nginx|envoy-gateway|traefik|istio|cilium|relay-proxy)\b' sync_authors="app/laurigates-claude-config-sync":
     #!/usr/bin/env -S python3 -I
     import collections, json, re, subprocess, sys
     from concurrent.futures import ThreadPoolExecutor
 
     OWNERS = "{{owners}}".split()
-    AUTHORS = "{{authors}}".split()
+    SYNC_AUTHORS = "{{sync_authors}}".split()
+    AUTHORS = "{{authors}}".split() + SYNC_AUTHORS
     BAD = {"FAILURE", "ERROR", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE"}
     WAIT = {"PENDING", "IN_PROGRESS", "QUEUED", "EXPECTED", ""}
     RUNTIME = re.compile(r"update (dependency )?(python|node|nodejs|golang|go|ruby|java)( docker tag)? to", re.I)
@@ -340,10 +345,13 @@ renovate-triage owners="ForumViriumHelsinki laurigates" authors="app/fvh-renovat
     PLATFORM = re.compile(PLATFORM, re.I) if PLATFORM else None
     # Checks that pass or fail on the PR title alone, matched on check or workflow name.
     TITLE_CHECK = re.compile(r"conventional[-_ ]?commits?|pr[-_ ]title|semantic[-_ ]pull[-_ ]request", re.I)
-    FIELDS = "number,title,isDraft,mergeStateStatus,mergeable,body,statusCheckRollup"
+    FIELDS = "number,title,author,isDraft,mergeStateStatus,mergeable,body,statusCheckRollup"
 
     def gh(*args):
         return json.loads(subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout)
+
+    def is_sync(d):
+        return (d.get("author") or {}).get("login") in SYNC_AUTHORS
 
     def change_type(change):
         sides = re.split(r"→|->", change)
@@ -402,6 +410,8 @@ renovate-triage owners="ForumViriumHelsinki laurigates" authors="app/fvh-renovat
         if any(s in BAD for s in gating): return "HOLD-failing"
         if any(s in WAIT for s in gating): return "HOLD-pending"
         if stability and stability[0] != "SUCCESS": return "HOLD-stability"
+        if is_sync(d):
+            return "SAFE" if any(s == "SUCCESS" for _, s in real) else "HOLD-nochecks"
         if PLATFORM and PLATFORM.search(title): return "HOLD-platform"
         if not types and re.search(r"configure renovate", title, re.I): return "SAFE"
         if RUNTIME.search(title): return "HOLD-runtime"
@@ -414,7 +424,7 @@ renovate-triage owners="ForumViriumHelsinki laurigates" authors="app/fvh-renovat
                   for p in gh("search", "prs", "--owner", o, "--author", a, "--state", "open",
                               "--archived=false", "--limit", "1000", "--json", "repository,number")})
     if not prs:
-        print("No open Renovate PRs for", " ".join(AUTHORS), "under", " ".join(OWNERS))
+        print("No open Renovate or config-sync PRs for", " ".join(AUTHORS), "under", " ".join(OWNERS))
         sys.exit(0)
 
     def fetch(pr):
@@ -429,7 +439,7 @@ renovate-triage owners="ForumViriumHelsinki laurigates" authors="app/fvh-renovat
         rows = [(repo, d, verdict(d)) for repo, d in pool.map(fetch, prs) if d]
 
     counts = collections.Counter(v for _, _, v in rows)
-    print(f"{len(rows)} open Renovate PRs across {len({r for r, _, _ in rows})} repos\n")
+    print(f"{len(rows)} open Renovate and config-sync PRs across {len({r for r, _, _ in rows})} repos\n")
     for v, n in counts.most_common():
         print(f"{n:5}  {v}")
     for v in [v for v, _ in counts.most_common() if v != "SAFE"]:
