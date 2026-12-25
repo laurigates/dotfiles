@@ -3,6 +3,9 @@
   "files.eol": "\n",
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,
+  "files.associations": {
+    "**/modify_*.json": "shellscript"
+  },
   "[lua]": {
     "editor.defaultFormatter": "johnnymorganz.stylua"
   },
