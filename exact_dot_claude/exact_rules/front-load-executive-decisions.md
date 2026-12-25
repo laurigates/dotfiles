@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-22
+reviewed: 2026-12-25
 ---
 
 # Front-Load Executive Decisions
@@ -82,7 +82,5 @@ From Lauri's own reasons for picking against the recommendation (2026-12-22):
 - **Fix the cause.** Recommend the complete fix and offer the stopgap as the
   alternative. This is about which option to recommend; once one is picked,
   `decision-defaults.md` keeps the work inside it.
-- **Ready means review.** Recommend marking a draft PR ready unless a review
-  would be wasted. Where automation merges ready PRs, a merge that has to wait
-  first needs a hold that automation respects: a hold label it checks, a required
-  check, or a requested reviewer.
+- **Ready means review.** Whether a draft should be ready is not a question:
+  `decision-defaults.md` settles it, holds included.
