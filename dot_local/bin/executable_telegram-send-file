@@ -24,8 +24,10 @@
 
 set -euo pipefail
 
-MAX_FILE_BYTES=$((50 * 1024 * 1024))
-MAX_PHOTO_BYTES=$((10 * 1024 * 1024))
+# Decimal megabytes, as python-telegram-bot's FileSizeLimit has them
+# (FILESIZE_UPLOAD = 50e6, PHOTOSIZE_UPLOAD = 10e6).
+MAX_FILE_BYTES=50000000
+MAX_PHOTO_BYTES=10000000
 
 SILENT="false"
 AS_DOCUMENT="false"
@@ -66,7 +68,7 @@ if [[ "$size" -eq 0 ]]; then
   exit 2
 fi
 if [[ "$size" -gt "$MAX_FILE_BYTES" ]]; then
-  echo "telegram-send-file: $FILE is $((size / 1024 / 1024)) MiB; the Bot API upload limit is 50 MB" >&2
+  echo "telegram-send-file: $FILE is $size bytes; the Bot API upload limit is 50 MB" >&2
   exit 2
 fi
 
