@@ -136,23 +136,23 @@ printf 'plain text\n' >"$FIX/odd \"name\"; a,b.txt"
 # With count=0, dd sets the length to the seek offset and keeps the head.
 grow() { dd if=/dev/zero of="$1" bs=1 count=0 seek="$2" 2>/dev/null; }
 cp "$FIX/shot.png" "$FIX/big.png"
-grow "$FIX/big.png" $((10 * 1024 * 1024 + 1))
+grow "$FIX/big.png" 10000001
 cp "$FIX/clip.mp4" "$FIX/huge.mp4"
-grow "$FIX/huge.mp4" $((50 * 1024 * 1024 + 1))
+grow "$FIX/huge.mp4" 50000001
 cp "$FIX/shot.png" "$FIX/limit.png"
-grow "$FIX/limit.png" $((10 * 1024 * 1024))
+grow "$FIX/limit.png" 10000000
 cp "$FIX/clip.mp4" "$FIX/limit.mp4"
-grow "$FIX/limit.mp4" $((50 * 1024 * 1024))
+grow "$FIX/limit.mp4" 50000000
 
 # The fixtures must be typed as intended, or the routing checks prove nothing.
 mime() { file -b -L --mime-type -- "$1"; }
 check "fixture: shot.png is image/png" test "$(mime "$FIX/shot.png")" = image/png
 check "fixture: big.png is image/png" test "$(mime "$FIX/big.png")" = image/png
 check "fixture: clip.mp4 is video/mp4" test "$(mime "$FIX/clip.mp4")" = video/mp4
-check "fixture: big.png is over 10 MB" test "$(wc -c <"$FIX/big.png")" -gt $((10 * 1024 * 1024))
-check "fixture: huge.mp4 is over 50 MB" test "$(wc -c <"$FIX/huge.mp4")" -gt $((50 * 1024 * 1024))
-check "fixture: limit.png is exactly 10 MB" test "$(wc -c <"$FIX/limit.png")" -eq $((10 * 1024 * 1024))
-check "fixture: limit.mp4 is exactly 50 MB" test "$(wc -c <"$FIX/limit.mp4")" -eq $((50 * 1024 * 1024))
+check "fixture: big.png is over 10 MB" test "$(wc -c <"$FIX/big.png")" -gt 10000000
+check "fixture: huge.mp4 is over 50 MB" test "$(wc -c <"$FIX/huge.mp4")" -gt 50000000
+check "fixture: limit.png is exactly 10 MB" test "$(wc -c <"$FIX/limit.png")" -eq 10000000
+check "fixture: limit.mp4 is exactly 50 MB" test "$(wc -c <"$FIX/limit.mp4")" -eq 50000000
 
 # run <name> <mode> [args...]: run telegram-send-file; stdout+stderr to
 # $WORK/<name>.out, exit code to $WORK/<name>.rc, curl arguments to
