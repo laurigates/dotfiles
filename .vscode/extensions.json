@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "editorconfig.editorconfig",
+    "ms-python.python",
+    "johnnymorganz.stylua",
+    "github.vscode-github-actions",
+    "timonwong.shellcheck",
+    "nefrob.vscode-just-syntax"
+  ]
+}

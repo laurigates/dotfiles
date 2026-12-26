@@ -1,0 +1,12 @@
+# Read by /configure:status and /configure:all.
+standards_version: "2025.1"
+project_type: "unknown"
+last_configured: "2026-12-24"
+
+components:
+  pre-commit: "2025.1"
+  gitattributes: "2025.1"
+  gitignore: "2025.1"
+  editor: "2025.1"
+
+deviations: []
