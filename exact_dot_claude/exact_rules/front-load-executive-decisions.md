@@ -82,5 +82,5 @@ From Lauri's own reasons for picking against the recommendation (2026-12-22):
 - **Fix the cause.** Recommend the complete fix and offer the stopgap as the
   alternative. This is about which option to recommend; once one is picked,
   `decision-defaults.md` keeps the work inside it.
-- **Ready means review.** Whether a draft should be ready is not a question:
-  `decision-defaults.md` settles it, holds included.
+- **Ready means review.** Whether your own finished draft should be ready is not a
+  question: `decision-defaults.md` settles it, holds included.
