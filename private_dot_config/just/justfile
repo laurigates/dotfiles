@@ -12,6 +12,7 @@
 #   • git.just      — Git branch and worktree hygiene (branch-audit, worktree-audit),
 #                     PR triage (pr-todo, renovate-triage, renovate-risk)
 #   • maint.just    — Local machine maintenance (home-audit)
+#   • keys.just     — API key check and rotation (key-check, key-rotate)
 # Edit those, then `chezmoi apply`. Imports are relative to this file's directory.
 #
 # `claude_model` (for headless `claude -p` recipes) is defined in plugins.just,
@@ -22,3 +23,4 @@ import 'plugins.just'
 import 'claude.just'
 import 'git.just'
 import 'maint.just'
+import 'keys.just'

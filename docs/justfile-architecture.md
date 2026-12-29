@@ -9,14 +9,14 @@ Make. This document covers the *layout* after the 2026-07 grouping/dedup pass.
 
 ## Module layout
 
-The recipes live in one root justfile plus four shared modules under
+The recipes live in one root justfile plus five shared modules under
 `private_dot_config/just/` (chezmoi source → `~/.config/just/`): `plugins.just`,
-`claude.just`, `git.just`, and `maint.just`. The modules are the **single source
+`claude.just`, `git.just`, `maint.just`, and `keys.just`. The modules are the **single source
 of truth**: `plugins.just` and `claude.just` are imported by both the in-repo
 root justfile *and* the global justfile, so `just <recipe>` (inside this repo)
 and `just -g <recipe>` (from anywhere) resolve the exact same recipe;
-`git.just` and `maint.just` are imported by the global justfile only. A fifth
-module file, `nvim.just`, is imported by the repo root only.
+`git.just`, `maint.just` and `keys.just` are imported by the global justfile
+only. A sixth module file, `nvim.just`, is imported by the repo root only.
 
 ```mermaid
 flowchart TD
@@ -25,6 +25,7 @@ flowchart TD
         claude["claude.just<br/>group: claude<br/>(mcp-*, settings-audit)"]
         git["git.just<br/>group: git<br/>(branch-audit, worktree-audit)"]
         maint["maint.just<br/>(home-audit, reclaim, ollama-*, searxng-*)"]
+        keys["keys.just<br/>group: keys<br/>(key-check, key-rotate)"]
     end
 
     root["/justfile (repo root)<br/>groups: chezmoi · test · setup · maintain · info<br/>+ nvim.just (nvim-*)"]
@@ -37,6 +38,7 @@ flowchart TD
     claude  -->|import| global
     git     -->|import| global
     maint   -->|import| global
+    keys    -->|import| global
 
     root -->|"just recipe"| dev["Run inside dotfiles repo"]
     global -->|"just -g recipe"| any["Run from ANY directory"]
@@ -75,6 +77,7 @@ the imported modules:
 | `claude` | `claude.just` | `mcp-*`, `claude-setup`, `settings-audit` |
 | `git` | `git.just` | `branch-audit`, `worktree-audit` |
 | `nvim` | `nvim.just` | `nvim-plugins-audit` |
+| `keys` | `keys.just` | `key-check`, `key-rotate` |
 | *(ungrouped)* | `maint.just` | `home-audit`, `reclaim-dry`, `reclaim`, `ollama-idle`, `ollama-prune`, `searxng-up/down/check` |
 
 ### Consolidations applied (2026-07)

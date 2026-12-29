@@ -2,7 +2,7 @@
 id: ADR-0026
 status: Accepted
 created: 2026-11-24
-modified: 2026-11-24
+modified: 2026-12-29
 deciders: "Lauri Gates"
 domain: security
 relates-to: [ADR-0002, ADR-0008, ADR-0015]
@@ -75,6 +75,11 @@ it names, through [fnox](https://fnox.jdx.dev) (installed by mise).
   from `~/.api_tokens` through fnox (values piped, never printed) and rewrites
   the `~/.claude.json` MCP entries. Lauri runs it, deletes `~/.api_tokens`, and
   rotates the tokens, since they were in agents' environments.
+
+- **Rotation** (2026-12). For keys in personal Google Secret Manager,
+  `just -g key-check` tests each key with its provider and `just -g key-rotate
+  NAME` replaces one (`scripts/api-keys.sh`). The expiry date and the list of
+  other places holding a copy are annotations on the secret, not in this repo.
 
 Verified against fnox 1.50.0 with a throwaway keychain service: `--only` passed
 only the named secret, `--redact` masked a value in piped output, a missing
