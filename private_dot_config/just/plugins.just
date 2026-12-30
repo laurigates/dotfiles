@@ -78,6 +78,16 @@ cloud-env-check:
 cloud-env-bootstrap:
     @"$HOME/.local/bin/cloud-env" bootstrap
 
+# On disk is not loaded: `check` covers the first, this the second. In a session,
+# the config-loaded skill runs it with what the model sees in its context.
+
+# Compare expected, on-disk and loaded Claude config for the current session
+[group: "plugins"]
+[no-exit-message]
+[positional-arguments]
+cloud-env-loaded *args:
+    @"$HOME/.local/bin/cloud-env" loaded "$@"
+
 # `--scope user` above is load-bearing, not cosmetic. A plugin installed at
 # `project` scope is recorded in ~/.claude/plugins/installed_plugins.json with a
 # `projectPath`, and its skills/commands/agents load ONLY when cwd is that

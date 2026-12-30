@@ -4,6 +4,13 @@
 #
 #   cloud-env bootstrap   install what is missing, then run `check`
 #   cloud-env check       read-only; prints OK/FAIL per item, exit 1 on any FAIL
+#   cloud-env loaded [--seen "TOKEN ..."]
+#                         read-only; compares what THIS session should load, what
+#                         is on disk and what it loaded (see "loaded" below)
+#
+# `check` proves files are on disk. It cannot prove a session loaded them: a
+# project thread has ~/.claude/CLAUDE.md, the rules and every hook on disk and
+# uses none of them (2026-12-30), while `claude -p` in that same container does.
 #
 # Called from the claude.ai cloud environment's setup script, after
 # `chezmoi init --apply --exclude=scripts laurigates`. A non-zero exit there does
@@ -186,9 +193,146 @@ bootstrap() {
   check
 }
 
+# --- loaded -------------------------------------------------------------------
+# Evidence, strongest first:
+#   1. The session log written by ~/.claude/hooks/config-load-log.sh. Claude Code
+#      runs it on SessionStart and once per instruction file (InstructionsLoaded),
+#      so a log for this session proves user hooks run and names each file loaded.
+#   2. Where hooks do not run, --seen: tokens the model copies from its own
+#      context. The three "Config marker:" words are in no tool output here, so a
+#      right word means that file was in context. Plugin and skill names, and
+#      plugin-hook-blocked / plugin-hook-silent, are the model's report as given.
+# With neither, an item is "unknown" and the command exits 3, never 0.
+LOADED_LOG_DIR="${HOME}/.cache/claude-config"
+
+surface() {
+  if [ -n "${CLAUDE_CODE_PROJECTS_SESSION:-}" ]; then echo thread
+  elif [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then echo cloud
+  else echo local; fi
+}
+
+# Expected per surface: yes, no (known gap) or untested. The project chat is not
+# here: its container has no dotfiles, so this command does not exist there.
+# thread: observed 2026-12-30. cloud instructions: the documented setup-script
+# route (code.claude.com/docs/en/cloud-environments); the rest is untested.
+expected() { # expected <surface> <item>
+  case "$1:$2" in
+    *:repos-claude-md)
+      case "$1:$PWD/" in local:"$HOME/repos/"*) echo yes ;; *) echo no ;; esac ;;
+    local:*) echo yes ;;
+    thread:user-skills|thread:plugins) echo yes ;;
+    thread:*) echo no ;;
+    cloud:user-claude-md|cloud:user-rules) echo yes ;;
+    *) echo untested ;;
+  esac
+}
+
+marker() { sed -n 's/^Config marker: *//p' "$1" 2>/dev/null | head -1; }
+seen() { case " $SEEN " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+
+unknowns=0
+row() { # row <item> <on disk> <loaded> [detail]
+  local want verdict
+  want="$(expected "$SURFACE" "$1")"
+  case "$want:$3" in
+    yes:yes)    verdict=OK ;;
+    yes:no)     verdict=FAIL; fails=$((fails + 1)) ;;
+    yes:*)      verdict=unknown; unknowns=$((unknowns + 1)) ;;
+    no:no)      verdict="known gap" ;;
+    no:yes)     verdict="loads now: update expected()" ;;
+    untested:*) verdict="untested: record it in expected()" ;;
+    *)          verdict="-" ;;
+  esac
+  printf '%-16s %-9s %-8s %-8s %s%s\n' "$1" "$want" "$2" "$3" "$verdict" "${4:+ ($4)}"
+}
+
+# loaded_file <path>: yes/no/unknown for one instruction file.
+loaded_file() {
+  if [ -n "$LOG" ]; then
+    if grep -qxF "$1" <<<"$(cut -f4 "$LOG")"; then echo yes; else echo no; fi
+  elif [ -n "$SEEN" ] && [ -n "$(marker "$1")" ]; then
+    if seen "$(marker "$1")"; then echo yes; else echo no; fi
+  else echo unknown; fi
+}
+
+on_disk() { if [ -e "$1" ]; then echo yes; else echo no; fi; }
+
+# loaded_names <names...>: sets STATE and MISSING from --seen.
+loaded_names() {
+  local n
+  STATE=unknown; MISSING=""
+  [ -n "$SEEN" ] || return 0
+  STATE=yes
+  for n in "$@"; do seen "$n" || { STATE=no; MISSING="$MISSING $n"; }; done
+}
+
+loaded() {
+  local rules="$HOME/.claude/rules" id="${CLAUDE_CODE_SESSION_ID:-}" state names d disk
+
+  command -v jq >/dev/null 2>&1 || { fail "command jq: not on PATH"; return; }
+  SURFACE="$(surface)"
+  LOG=""
+  [ -n "$id" ] && [ -s "$LOADED_LOG_DIR/$id.tsv" ] && LOG="$LOADED_LOG_DIR/$id.tsv"
+
+  echo "surface: $SURFACE   evidence: ${LOG:-${SEEN:+--seen}}${LOG:+${SEEN:+ and --seen}}"
+  printf '%-16s %-9s %-8s %-8s %s\n' ITEM EXPECTED ON-DISK LOADED VERDICT
+
+  row user-claude-md "$(on_disk "$HOME/.claude/CLAUDE.md")" "$(loaded_file "$HOME/.claude/CLAUDE.md")"
+  state="$(loaded_file "$rules/config-loaded.md")"
+  row user-rules "$(on_disk "$rules/config-loaded.md")" "$state" \
+    "${LOG:+$(cut -f4 "$LOG" | grep -F "$rules/" | sort -u | grep -c .) rule files loaded}"
+  row repos-claude-md "$(on_disk "$HOME/repos/CLAUDE.md")" "$(loaded_file "$HOME/repos/CLAUDE.md")"
+
+  disk=no; state=unknown
+  if jq -e '[.hooks.SessionStart[]?.hooks[]?.command | select(contains("config-load-log.sh"))] | length > 0' \
+      "$SETTINGS" >/dev/null 2>&1; then
+    disk=yes; state=no
+    [ -n "$LOG" ] && state=yes
+  fi
+  row user-hooks "$disk" "$state"
+
+  state=unknown
+  seen plugin-hook-silent && state=no
+  seen plugin-hook-blocked && state=yes
+  disk=no
+  for d in "$HOME/.claude/plugins/cache/$MARKETPLACE"/hooks-plugin/*/hooks/bash-antipatterns.sh; do
+    [ -f "$d" ] && disk=yes
+  done
+  row plugin-hooks "$disk" "$state"
+
+  names=""
+  for d in "$HOME"/.claude/skills/*/SKILL.md; do
+    [ -f "$d" ] && names="$names $(basename "$(dirname "$d")")"
+  done
+  # shellcheck disable=SC2086  # names are kebab-case words, split on purpose
+  loaded_names $names
+  row user-skills "$([ -n "$names" ] && echo yes || echo no)" "$STATE" "${MISSING:+missing:$MISSING}"
+
+  names="$(enabled_plugins 2>/dev/null)"
+  # shellcheck disable=SC2086
+  loaded_names $names
+  row plugins "$([ -n "$names" ] && echo yes || echo no)" "$STATE" "${MISSING:+missing:$MISSING}"
+
+  if [ -n "$LOG" ]; then
+    echo; echo "project instruction files loaded:"
+    awk -F'\t' '$2 == "Project" || $2 == "Local" { print "  " $4 }' "$LOG" | sort -u
+  fi
+
+  echo
+  if [ "$fails" -gt 0 ]; then echo "cloud-env loaded: $fails item(s) expected but not loaded"
+  elif [ "$unknowns" -gt 0 ]; then echo "cloud-env loaded: $unknowns item(s) unknown; run the config-loaded skill for --seen"
+  else echo "cloud-env loaded: everything expected on this surface is loaded"; fi
+}
+
+SEEN=""
 case "${1:-}" in
   check)     check ;;
   bootstrap) bootstrap ;;
-  *) echo "usage: cloud-env {check|bootstrap}" >&2; exit 2 ;;
+  loaded)
+    if [ "${2:-}" = --seen ]; then SEEN="$(printf '%s' "${3:-}" | tr ',\n' '  ')"
+    elif [ $# -gt 1 ]; then echo "usage: cloud-env loaded [--seen \"TOKEN ...\"]" >&2; exit 2; fi
+    loaded
+    [ "$fails" -eq 0 ] && [ "$unknowns" -gt 0 ] && exit 3 ;;
+  *) echo "usage: cloud-env {check|bootstrap|loaded}" >&2; exit 2 ;;
 esac
 [ "$fails" -eq 0 ]
