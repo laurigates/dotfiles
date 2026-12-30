@@ -939,6 +939,8 @@ map kitty_mod+delete clear_terminal reset active
 map kitty_mod+h launch --type=overlay --stdin-source=@screen_scrollback nvim -c "lua require('kitty-scrollback').setup()" -
 # Browse last command output in nvim
 map kitty_mod+g launch --type=overlay --stdin-source=@last_cmd_output nvim -c "lua require('kitty-scrollback').setup()" -
+# Copy last command output to the clipboard
+map kitty_mod+y launch --type=clipboard --stdin-source=@last_cmd_output
 
 # Optional: Browse scrollback in a new window
 # map f1 launch --type=window --stdin-source=@screen_scrollback nvim -c "lua require('kitty-scrollback').setup()" -
