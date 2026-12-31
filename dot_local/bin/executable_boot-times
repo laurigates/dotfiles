@@ -5,7 +5,7 @@
 set -uo pipefail
 
 count=${1:-10}
-[[ $count =~ ^[0-9]+$ ]] || { echo "Usage: boot-times [count] [pattern...]" >&2; exit 2; }
+[[ $count =~ ^[1-9][0-9]*$ ]] || { echo "Usage: boot-times [count] [pattern...]" >&2; exit 2; }
 patterns=("${@:2}")
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
