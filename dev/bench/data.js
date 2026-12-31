@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798752604652,
+  "lastUpdate": 1798753146094,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -10163,6 +10163,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0621080544,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "001878818b4f1e9c42c9551c21139471da2133c2",
+          "message": "feat(kitty): map ctrl+shift+y to copy the last command output (#745)\n\nAdds `kitty_mod+y`, which copies the output of the last command to the\nclipboard. It sits next to `kitty_mod+g`, which opens the same output in\nnvim.\n\nIt relies on kitty's shell integration, which is enabled by default.\n\nChecked: the applied config parses in kitty 0.39.0 with no bad lines,\nand the key resolves to the new action. The keypress itself has not been\ntested.",
+          "timestamp": "2026-12-31T21:38:14Z",
+          "tree_id": "2c622efd61e5b46dbd0088ffa80ebbe32508de5c",
+          "url": "https://github.com/laurigates/dotfiles/commit/001878818b4f1e9c42c9551c21139471da2133c2"
+        },
+        "date": 1798753145395,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.11494990000000001,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0013186316,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0011003052000000003,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.013735620199999998,
             "unit": "s"
           }
         ]
