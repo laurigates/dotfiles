@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798753146094,
+  "lastUpdate": 1798753805789,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -10207,6 +10207,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.013735620199999998,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "distinct": true,
+          "id": "bf2fa5fdd890e249437537267fecd2e761d175c6",
+          "message": "fix(scripts): reject a zero or leading-zero count in boot-times\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JkCD9BPSQGQ4RJukSLjm4i",
+          "timestamp": "2026-12-31T23:49:20+02:00",
+          "tree_id": "5aaba02ec33a30c3d00a5117a8480b2cf20a083d",
+          "url": "https://github.com/laurigates/dotfiles/commit/bf2fa5fdd890e249437537267fecd2e761d175c6"
+        },
+        "date": 1798753805378,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.10318779066666667,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0010227522000000003,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0008868738000000001,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0094958102,
             "unit": "s"
           }
         ]
