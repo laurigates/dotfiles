@@ -99,8 +99,9 @@ check_plugin_existence() {
         return
     fi
     # Collect referenced plugin names from `name-plugin@alias` tokens.
+    # migrations/ is left out: a migration names the deleted plugin it uninstalls.
     local refs
-    refs="$(git grep -hoIE '[a-z][a-z0-9-]*-plugin@[a-z0-9_-]+' -- . "${EXCLUDE_PATHSPEC[@]}" 2>/dev/null \
+    refs="$(git grep -hoIE '[a-z][a-z0-9-]*-plugin@[a-z0-9_-]+' -- . "${EXCLUDE_PATHSPEC[@]}" ':!migrations/' 2>/dev/null \
         | sed 's/@.*//' | sort -u || true)"
     if [[ -z "$refs" ]]; then
         log_pass "No plugin@alias references to verify"
@@ -121,7 +122,7 @@ check_plugin_existence() {
     while IFS= read -r plugin; do
         [[ -z "$plugin" ]] && continue
         echo "    plugin: $plugin"
-        git grep -nIE "\b${plugin}@" -- . "${EXCLUDE_PATHSPEC[@]}" | sed 's/^/      /'
+        git grep -nIE "\b${plugin}@" -- . "${EXCLUDE_PATHSPEC[@]}" ':!migrations/' | sed 's/^/      /'
     done <<< "$missing"
 }
 

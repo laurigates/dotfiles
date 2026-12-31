@@ -2,7 +2,7 @@
 id: ADR-0026
 status: Accepted
 created: 2026-11-24
-modified: 2026-11-24
+modified: 2026-12-29
 deciders: "Lauri Gates"
 domain: security
 relates-to: [ADR-0002, ADR-0008, ADR-0015]
@@ -47,7 +47,7 @@ environment, not a shell, so a value cannot be computed there with
 Keep tokens in the OS credential store and give each command only the tokens
 it names, through [fnox](https://fnox.jdx.dev) (installed by mise).
 
-- **Store.** fnox's `keychain` provider: the macOS Keychain, or the Secret
+- **Store.** fnox's `keychain` provider by default: the macOS Keychain, or the Secret
   Service (GNOME Keyring, KWallet) on Linux.
 - **Nothing exported globally.** `dot_zshenv.tmpl`, the mise config and the
   fish config no longer load `~/.api_tokens`.
@@ -96,10 +96,17 @@ only the named secret, `--redact` masked a value in piped output, a missing
   under `fnox exec --only NAME --`; a missing variable fails visibly.
 - Linux without a desktop session (CI, containers, headless hosts) has no
   unlocked Secret Service. Use fnox's `age` provider there.
-- Project secrets that already live in Google Secret Manager can be read
-  through fnox's `gcp-sm` provider in that project's own `fnox.toml`. Keeping
-  work and personal Google accounts apart needs per-directory credentials,
-  tracked separately.
+- **Personal Google Secret Manager** (added 2026-12-15, #713; design in #650).
+  `config.toml` declares a second provider, `gsm`, for the pal keys. fnox
+  authenticates `gcp-sm` with Application Default Credentials only, one
+  credential per process, and the default ADC on a work machine belongs to the
+  work account. A command that reads from `gsm` therefore sets
+  `GOOGLE_APPLICATION_CREDENTIALS` to a separate personal ADC file for that
+  command alone, and `auth_command = ""` stops fnox offering a login that would
+  replace the work one. The comments in `config.toml` have the setup command.
+- One `fnox exec` cannot read both a work and a personal secret from Secret
+  Manager. Work project secrets can be read through each project's own `fnox.toml`
+  with the default ADC.
 
 ## Options Considered
 

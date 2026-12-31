@@ -352,6 +352,36 @@ check "$id: an empty ~/.api_tokens is removed and apply succeeds" '[ $rc -eq 0 ]
 mig "$id" check >/dev/null; rc=$?
 check "$id: check 1 after the empty file is removed" '[ $rc -ne 0 ]'
 
+id=2026-12-28-uninstall-software-design-plugin
+sdp="software-design-plugin@laurigates-claude-plugins"
+settings="$HOME/.claude/settings.json"; installed="$HOME/.claude/plugins/installed_plugins.json"
+mkdir -p "$HOME/.claude/plugins"
+# The stub drops the plugin's record only, so the leftover settings key is the migration's to remove.
+cat >"$fx/bin/claude" <<'STUB'
+#!/bin/sh
+[ "$1 $2" = "plugin uninstall" ] || exit 2
+[ ! -e "$STUB_DB/claude-fail" ] || exit 1
+f="$HOME/.claude/plugins/installed_plugins.json"
+jq --arg p "$3" 'del(.plugins[$p])' "$f" >"$f.tmp" && mv "$f.tmp" "$f"
+STUB
+chmod +x "$fx/bin/claude"
+plant_sdp() {
+    jq -n --arg p "$sdp" '{enabledPlugins: {($p): true, "git-plugin@laurigates-claude-plugins": true}, model: "opus"}' >"$settings"
+    jq -n --arg p "$sdp" '{version: 2, plugins: {($p): [{scope: "user"}], "git-plugin@laurigates-claude-plugins": [{scope: "user"}]}}' >"$installed"
+}
+plant_sdp
+cycle "$id"
+check "$id: only this plugin's record and settings key are removed" \
+    '[ "$(jq -c . "$settings")" = "{\"enabledPlugins\":{\"git-plugin@laurigates-claude-plugins\":true},\"model\":\"opus\"}" ] && [ "$(jq -r ".plugins | keys[]" "$installed")" = "git-plugin@laurigates-claude-plugins" ]'
+plant_sdp; echo '{"version": 2, "plugins": {}}' >"$installed"
+cycle "$id"
+check "$id: a settings key without an install is removed" '[ "$(jq ".enabledPlugins | length" "$settings")" = 1 ]'
+plant_sdp; : >"$STUB_DB/claude-fail"
+mig "$id" apply >/dev/null 2>&1; rc=$?
+check "$id: a failed uninstall fails apply and keeps the settings key" \
+    '[ $rc -ne 0 ] && jq -e --arg p "$sdp" ".enabledPlugins | has(\$p)" "$settings" >/dev/null'
+rm -f "$STUB_DB/claude-fail" "$fx/bin/claude" "$settings" "$installed"
+
 id=2026-12-14-switch-git-hooks-to-prek
 export DOTFILES_SOURCE_DIR="$fx/src"
 git init -q "$DOTFILES_SOURCE_DIR"

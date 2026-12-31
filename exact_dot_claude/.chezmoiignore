@@ -91,6 +91,14 @@ ssh/
 # is a string in the Claude Code CLI binary).
 state/
 
+# Claude Code's stand-in for rm, first on PATH for its shell commands, plus the
+# codes it records per session. Running sessions use it.
+rm-guard/
+
+# Claude Code runtime state: cc-plugin-buddy/buddies.json (both names are
+# strings in the Claude Code CLI binary).
+cc-plugin-buddy/
+
 # Writer UNKNOWN: no match in this repo, the plugin cache, or the Claude Code
 # CLI binary's strings. Ignored so apply does not delete it; name the owner
 # here once identified.
