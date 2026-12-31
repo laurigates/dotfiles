@@ -230,6 +230,6 @@ cmd_rotate() {
 case "${1:-}" in
   check) shift; cmd_check "$@" ;;
   rotate) shift; cmd_rotate "$@" ;;
-  -h | --help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h | --help) sed -n '1d;/^#/!q;s/^# \{0,1\}//p' "$0" ;;
   *) usage ;;
 esac
