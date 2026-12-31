@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798630744932,
+  "lastUpdate": 1798698130397,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -9943,6 +9943,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.009718366400000001,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "74a8234ebb78525ce65e67679bef95213ead6f5d",
+          "message": "chore(claude): drop software-design-plugin, deleted from the marketplace (#740)\n\nlaurigates/claude-plugins#4267 deleted the plugin and moved its last skill,\ndesign-diy-vs-dependency, to code-quality-plugin. The DIY rule names it there,\nboth settings files drop the plugin, and a migration uninstalls it on each\nmachine, because modify_settings.json merges over the live file and cannot\nremove the key.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T06:21:24Z",
+          "tree_id": "eb75fafa9ad9cffe3ef967d376f85e296729e987",
+          "url": "https://github.com/laurigates/dotfiles/commit/74a8234ebb78525ce65e67679bef95213ead6f5d"
+        },
+        "date": 1798698130027,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.13906971766666668,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0015470446,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0013128992,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.012018764800000001,
             "unit": "s"
           }
         ]
