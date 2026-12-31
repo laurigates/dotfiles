@@ -2,13 +2,15 @@
 
 Detail for the `prefer-claude-schedulers.md` rule
 (`exact_dot_claude/exact_rules/`, rendered to `~/.claude/rules/`). The rule
-holds the substrate ordering; this page holds each substrate's limits and how
-to set a chosen task up.
+holds only the trigger; this page holds the substrate ordering, each
+substrate's limits, and how to set a chosen task up.
 
-## Substrate limits
+## Substrate order and limits
 
-Lauri aims for workflows that move between machines and operating systems, which
-is why the rule ranks OS schedulers last. Numbers follow the rule's list.
+A LaunchAgent, systemd timer, cron entry or Task Scheduler job ties a job to one
+OS and one machine, and nothing restores it on a new one. Lauri aims for
+workflows that move between machines and operating systems, so the table is
+ordered: pick the first substrate that can do the job.
 
 | # | Substrate | Use when | Limits |
 |---|---|---|---|

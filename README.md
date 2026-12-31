@@ -127,6 +127,7 @@ User-global skills are sourced from `exact_dot_claude/skills/` and applied to `~
 
 - [Components and Workflow Tools](./docs/components.md) - Detailed breakdown of tools and components
 - [Platform Specific Notes](./docs/platform_specific.md)
+- [Pop!_OS Boot](./docs/pop-os-boot/README.md) - rEFInd entry, initramfs compression, boot timing
 - [Container Testing](./docs/container_testing.md)
 - [Debugging Guide](./docs/debugging.md)
 - [Verifying Environment Setup](./docs/verifying_environment.md)

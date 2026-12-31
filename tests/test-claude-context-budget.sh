@@ -251,7 +251,20 @@ GLOBAL_CLAUDE_MD="exact_dot_claude/CLAUDE.md"
 # The budget moves by the measured change only; the remaining margin is
 # unchanged at 9,632 bytes (additions since the 2026-12-08 entry had taken it
 # down from 11,220).
-TOTAL_BUDGET_BYTES=70518
+#
+# 2026-12-29 → 69,468 (RATCHET DOWN, -1,050). The 2026-12-29 context diet
+# leaned prefer-claude-schedulers.md to a pointer at docs/scheduled-work.md,
+# which already carried the substrate table; the rule keeps its trigger and
+# the Claude-creates-routines invariant. Measured on disk in a worktree off
+# origin/main at 622b339:
+#
+#   before the change                    = 63,287
+#   after  the change (-1,050)           = 62,237
+#
+# The budget moves by the measured change only; the remaining margin is
+# unchanged at 7,231 bytes (additions since the 2026-12-15 entry had taken it
+# down from 9,632).
+TOTAL_BUDGET_BYTES=69468
 # Largest unconditional rule at introduction: 8,758 bytes.
 PER_FILE_CAP_BYTES=10000
 # Above this share of TOTAL_BUDGET_BYTES the run passes with a WARN line.
