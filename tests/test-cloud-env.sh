@@ -14,6 +14,9 @@
 #   3. `bootstrap` adds the marketplace when absent, installs exactly the
 #      enabled-but-missing plugins at user scope, and is idempotent.
 #   4. A failed install makes `bootstrap` exit 1.
+#   6. `loaded` never calls an item loaded because it is on disk: without
+#      evidence it exits 3, an expected item that is absent exits 1, and
+#      markers in its output would let a session pass by echoing them back.
 #   5. zsh, shellcheck and column are required by default, and bootstrap
 #      installs them without an interactive dpkg prompt (#619).
 #
@@ -176,6 +179,88 @@ if grep -q "plugin install alpha-plugin" "$FIX/calls.log"; then
   pass "bootstrap: keeps installing after one failure"
 else
   fail "bootstrap: stopped at the first failure" "$(cat "$FIX/calls.log")"
+fi
+
+# --- loaded -------------------------------------------------------------------
+HOOK="$REPO_DIR/exact_dot_claude/hooks/executable_config-load-log.sh"
+marker_of() { sed -n 's/^Config marker: *//p' "$1"; }
+M_USER="$(marker_of "$REPO_DIR/exact_dot_claude/CLAUDE.md")"
+M_RULES="$(marker_of "$REPO_DIR/exact_dot_claude/exact_rules/config-loaded.md")"
+M_REPOS="$(marker_of "$REPO_DIR/private_repos/CLAUDE.md")"
+
+if [ "$(printf '%s\n' "$M_USER" "$M_RULES" "$M_REPOS" | grep -cE '^[a-z]+-[a-z]+$')" -eq 3 ] \
+   && [ "$(printf '%s\n' "$M_USER" "$M_RULES" "$M_REPOS" | sort -u | grep -c .)" -eq 3 ]; then
+  pass "loaded: the three sources carry one distinct marker each"
+else fail "loaded: markers missing, repeated or not distinct" "$M_USER / $M_RULES / $M_REPOS"; fi
+
+if grep -qE "$M_USER|$M_RULES|$M_REPOS" "$SUT" "$REPO_DIR/exact_dot_claude/skills/config-loaded/SKILL.md"; then
+  fail "loaded: a marker is spelled out in cloud-env or the skill, so it proves nothing"
+else pass "loaded: no marker leaks through cloud-env or the skill"; fi
+
+if [ "$(bash "$REPO_DIR/exact_dot_claude/modify_settings.json" </dev/null \
+      | jq '[.hooks.SessionStart, .hooks.InstructionsLoaded | .[].hooks[].command | select(contains("config-load-log.sh"))] | length')" = 2 ]; then
+  pass "loaded: settings register the log hook for SessionStart and InstructionsLoaded"
+else fail "loaded: log hook not registered for both events"; fi
+
+setup_loaded() { # a HOME with everything on disk
+  setup "$1"
+  mkdir -p "$HOME/.claude/rules" "$HOME/.claude/skills/myskill" "$HOME/repos" \
+    "$HOME/.claude/plugins/cache/laurigates-claude-plugins/hooks-plugin/1.0.0/hooks"
+  cp "$REPO_DIR/exact_dot_claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+  cp "$REPO_DIR/exact_dot_claude/exact_rules/config-loaded.md" "$HOME/.claude/rules/"
+  cp "$REPO_DIR/private_repos/CLAUDE.md" "$HOME/repos/CLAUDE.md"
+  echo x >"$HOME/.claude/skills/myskill/SKILL.md"
+  : >"$HOME/.claude/plugins/cache/laurigates-claude-plugins/hooks-plugin/1.0.0/hooks/bash-antipatterns.sh"
+  jq '.hooks.SessionStart=[{hooks:[{type:"command",command:"bash ~/.claude/hooks/config-load-log.sh"}]}]' \
+    "$HOME/.claude/settings.json" >"$FIX/s" && mv "$FIX/s" "$HOME/.claude/settings.json"
+}
+run_loaded() { # run_loaded <surface> [args...]
+  local s="$1" p="" r=""; shift
+  [ "$s" = thread ] && { p=1; r=true; }
+  [ "$s" = cloud ] && r=true
+  OUT="$(cd "${CWD:-$HOME}" && CLAUDE_CODE_PROJECTS_SESSION="$p" CLAUDE_CODE_REMOTE="$r" CLAUDE_CODE_SESSION_ID=sess-1 \
+    PATH="$T/bin:$PATH" "$SH" "$SUT" loaded "$@" 2>&1)"; RC=$?
+}
+emit() { jq -nc --arg e "$1" --arg f "${2:-}" --arg id "${3:-sess-1}" \
+  '{session_id:$id,hook_event_name:$e} + (if $f=="" then {} else {file_path:$f,memory_type:"User",load_reason:"session_start"} end)' | bash "$HOOK"; }
+NAMES="alpha-plugin beta-plugin myskill"
+
+setup_loaded thr; run_loaded thread --seen "$NAMES plugin-hook-silent"
+expect "loaded: a thread's known gaps are named and exit 0" 0 "user-claude-md +no +yes +no +known gap"
+if grep -qE "$M_USER|$M_RULES|$M_REPOS" <<<"$OUT"; then fail "loaded: output prints a marker" "$OUT"
+else pass "loaded: output prints no marker"; fi
+
+expect "loaded: hooks-plugin on disk is recognised" 0 "plugin-hooks +no +yes +no"
+run_loaded thread
+expect "loaded: everything on disk but no evidence exits 3" 3 "plugins +yes +yes +unknown +unknown"
+run_loaded thread --seen "alpha-plugin myskill plugin-hook-silent"
+expect "loaded: an enabled plugin the session does not list fails and is named" 1 "plugins .*FAIL \(missing: beta-plugin\)"
+run_loaded thread --seen "$NAMES $M_USER plugin-hook-silent"
+expect "loaded: a gap that has closed is reported" 0 "user-claude-md +no +yes +yes +loads now"
+
+run_loaded cloud --seen "$NAMES $M_RULES plugin-hook-silent"
+expect "loaded: cloud session without the user CLAUDE.md marker fails" 1 "user-claude-md +yes +yes +no +FAIL"
+if grep -qE "user-rules +yes +yes +yes +OK" <<<"$OUT"; then pass "loaded: a seen marker counts as loaded"
+else fail "loaded: a seen marker did not count" "$OUT"; fi
+
+setup_loaded loc
+emit SessionStart; emit InstructionsLoaded "$HOME/.claude/CLAUDE.md"
+run_loaded local --seen "$NAMES $M_USER $M_RULES plugin-hook-blocked"
+expect "loaded: the hook log outranks a claimed marker" 1 "user-rules +yes +yes +no +FAIL"
+emit InstructionsLoaded "$HOME/.claude/rules/config-loaded.md"
+run_loaded local --seen "$NAMES plugin-hook-blocked"
+expect "loaded: local with a full log passes without markers" 0 "everything expected"
+CWD="$HOME/repos" run_loaded local --seen "$NAMES plugin-hook-blocked"
+expect "loaded: under ~/repos its CLAUDE.md is expected too" 1 "repos-claude-md +yes +yes +no +FAIL"
+
+setup_loaded nolog; run_loaded local --seen "$NAMES $M_USER $M_RULES plugin-hook-blocked"
+expect "loaded: a registered log hook that left no log means user hooks did not run" 1 "user-hooks +yes +yes +no +FAIL"
+emit SessionStart "" "../evil"
+if [ -z "$(find "$HOME" -name '*evil*')" ]; then pass "log hook: rejects a session id that is a path"
+else fail "log hook: wrote outside its directory"; fi
+
+if command -v shellcheck >/dev/null 2>&1; then
+  if sc_out="$(shellcheck "$HOOK" 2>&1)"; then pass "shellcheck: config-load-log.sh"; else fail "shellcheck: config-load-log.sh" "$sc_out"; fi
 fi
 
 # --- zsh, shellcheck, column (#619) -------------------------------------------

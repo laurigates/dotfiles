@@ -22,7 +22,10 @@
 # hooks.Stop is pinned to an empty array on purpose: the end-of-session nudge
 # now comes from session-plugin (registered via its plugin.json hooks).
 #
-# hooks.SessionStart carries ONE user-level hook — claude-plugins-refresh.sh
+# hooks.SessionStart and hooks.InstructionsLoaded both run config-load-log.sh, the
+# per-session record `cloud-env loaded` reads.
+#
+# hooks.SessionStart also carries claude-plugins-refresh.sh
 # (debounced marketplace freshness + plugin/env audit nudge). Plugin-provided
 # hooks are a SEPARATE source that Claude Code UNIONS with user/project
 # settings hooks (per code.claude.com/docs/en/hooks: "its hooks merge with your
@@ -271,6 +274,23 @@ read -r -d '' overlay <<'OVERLAY' || true
             "type": "command",
             "command": "bash ~/.claude/hooks/lsp-manifest-heal.sh",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/config-load-log.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "InstructionsLoaded": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/config-load-log.sh",
+            "timeout": 5
           }
         ]
       }
@@ -366,8 +386,7 @@ read -r -d '' overlay <<'OVERLAY' || true
     "macos-plugin@laurigates-claude-plugins": true,
     "kitty-plugin@laurigates-claude-plugins": true,
     "linux-plugin@laurigates-claude-plugins": true,
-    "session-plugin@laurigates-claude-plugins": true,
-    "software-design-plugin@laurigates-claude-plugins": true
+    "session-plugin@laurigates-claude-plugins": true
   },
   "extraKnownMarketplaces": {
     "laurigates-claude-plugins": {

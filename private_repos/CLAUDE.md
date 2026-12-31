@@ -2,6 +2,8 @@
 
 This directory contains project repositories organized by owner/origin. Running Claude Code from here provides visibility across all projects for portfolio-level operations.
 
+Config marker: quartz-lapwing
+
 ## Directory Structure
 
 | Directory | Contents |
