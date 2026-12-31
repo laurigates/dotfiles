@@ -91,7 +91,7 @@ description = "Regression test: CI toolchain pins (no branch-ref actions, chezmo
 run = "tests/test-ci-pins.sh --self-test && tests/test-ci-pins.sh"
 
 [tasks."test:cloud-env"]
-description = "Regression test: cloud-env check/bootstrap exit non-zero on every gap (chezmoi source, settings, marketplace, plugins, commands) and bootstrap is idempotent"
+description = "Regression test: cloud-env check/bootstrap exit non-zero on every gap (chezmoi source, settings, marketplace, plugins, commands), bootstrap is idempotent, and loaded reports only what a session proves it loaded"
 run = "tests/test-cloud-env.sh"
 
 [tasks."test:repos-bootstrap"]
