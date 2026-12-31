@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798753805789,
+  "lastUpdate": 1798754393022,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -10251,6 +10251,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0094958102,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "aa1b7bdb8081e9d79441e05011921d94ac74921c",
+          "message": "docs(claude): context diet 2026-12-29 (#741)\n\nAlways-loaded bytes: 66,303 → 65,253 (−1,050 B, ≈ −263 tokens at\nchars/4). Measured with `wc -c` over `exact_dot_claude/CLAUDE.md`, every\n`exact_dot_claude/exact_rules/*.md` without `paths:` (42 files), and\n`private_repos/CLAUDE.md`. The first two are the\n`tests/test-claude-context-budget.sh` surface, which went 63,287 →\n62,237.\n\n| Unit | Size before → after (B) | Disposition | Reason | Consumer-sweep\nhits repointed |\n|---|---|---|---|---|\n| `exact_rules/prefer-claude-schedulers.md` | 1,533 → 483 |\nLean-to-pointer (`docs/scheduled-work.md`) | The substrate ladder\napplies only when adding or touching a scheduled job, and\n`docs/scheduled-work.md` already carried the same table, the\nroutine-creation notes and the no-LLM-for-deterministic-jobs section;\nthe stub keeps the trigger and the Claude-creates-routines invariant. |\n2: `docs/scheduled-work.md` intro now says the doc owns the ordering (it\nhad said the rule did); `tests/test-claude-context-budget.sh` history\ncomment names the earlier lean and stays as history. No hits in\n`~/repos/.claude`, `~/repos/.routines` or claude-plugins `origin/main`.\n|\n| `tests/test-claude-context-budget.sh` | — | Budget ratchet |\n`TOTAL_BUDGET_BYTES` 70,518 → 69,468, the measured −1,050. The 7,231 B\nmargin is unchanged. | — |\n| All other always-loaded units | — | Keep | Hard invariants, or\nexisting promoted-skill pointer stubs. All 39 `plugin:skill` names the\nsurface cites resolve to a `SKILL.md` on claude-plugins `origin/main`\n(the two other `plugin:name` citations, `agents-plugin:lean-reader` and\n`agents-plugin:security-audit`, are agents). | — |\n\nGrowth since the 2026-12-15 diet (+2,401 B on the full surface) came\nfrom `front-load-executive-decisions.md` § What to recommend,\n`dependency-management.md` § One Package Manager per Language, and\n`copy-paste-commands.md`. All three are recent deliberate decisions by\nLauri and hold as write-time invariants, so they stay.\n\n### Not changed: close calls\n\n- **`exact_rules/agent-and-tool-selection.md` § \"Next re-run\" bullet\n(~280 B):** its condition has fired. claude-plugins#3116 closed on\n2026-12-26 via claude-plugins#4254, which records the Tier 2 result\n(Sonnet 5.6 matched Opus 5.6 on all 294 runs with a skill loaded; low vs\nmedium effort saved at most 5%, so that PR names the model, not effort,\nas the cost lever). The bullet is stale, but dropping it loses its\n\"re-check the Sonnet and Haiku bullets against its result\" action, and\ndoing that re-check is a content change, not a diet. Reviewer call:\nrewrite the Sonnet/Haiku/Effort bullets against #4254, then drop the\nbullet.\n- **Pure pointer stubs (10 files, 2,594 B):** carried from 2026-12-15.\n`huggingface-downloads`, `bulk-syntax-sweep-classify-matches`,\n`tui-keybinding-terminal-interception`, `taskwarrior-bulk-operations`,\n`documentation-authoring`,\n`verify-license-position-before-declaring-blocked`,\n`read-issue-thread-before-contributing`, `scaffold-fix-backport`,\n`verify-machine-facts-before-publishing`,\n`verify-upstream-before-patching` each restate their skill's listing\ndescription. Dropping them retires the pointer pattern without evidence\non invocation rate.\n- **`exact_dot_claude/CLAUDE.md` § Tool Installation Priority (~700\nB):** intent-triggered (\"when installing new tools\"), but installs\nhappen mid-task where a skill would not fire, and\n`dependency-management.md` cites this section as the single source.\n- **`private_repos/CLAUDE.md` § Work in a Worktree, rationale paragraph\n(~560 B):** could lean, but its natural home is a doc in `~/repos`,\noutside this repo.\n- **`exact_rules/decision-defaults.md` § Adding New Defaults (~350 B):**\nmeta-procedure used rarely; `front-load-executive-decisions.md` points\nat it.\n- **`exact_rules/chrome-profile-check.md` (1,340 B):** carried. A gate\nthat must hold before the first browser call.\n- **`exact_rules/dependency-management.md` § uvx `@latest` (~800 B):**\ncarried. A write-time invariant for `.mcp.json` a skill would not fire\nfor.\n- **`exact_rules/front-load-executive-decisions.md` § Decisions that\nsurface mid-run (~900 B):** carried. Applies to most autonomous runs.\n- **`exact_rules/offload-to-deterministic-substrate.md` (2,606 B):**\ncarried. The `~/.gemini/` incident (~150 B) could move to\n`docs/rules-evidence.md`; it is the stated reason for its table row.\n\n### Linked PRs and merge order\n\nNone. Nothing was promoted to a plugin skill, so this PR has no\ndependency.\n\n## Draft status\n\nWaits for Lauri's review of the lossy edits.\n\nOpened by the context-diet routine (.routines/context-diet/PROMPT.md in\nlaurigates/repos-claude-config).",
+          "timestamp": "2026-12-31T21:59:13Z",
+          "tree_id": "c7e8ef4829bb16ea0c8b5ef54465c7a18b3ce196",
+          "url": "https://github.com/laurigates/dotfiles/commit/aa1b7bdb8081e9d79441e05011921d94ac74921c"
+        },
+        "date": 1798754392730,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.1401755296666667,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0015239366,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0013241740000000002,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.011918498000000001,
             "unit": "s"
           }
         ]
