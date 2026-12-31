@@ -1,10 +1,10 @@
 ---
-reviewed: 2026-10-08
+reviewed: 2026-12-28
 ---
 
 # Prefer a Transparent DIY Reimplementation Over a Heavy Single-Purpose Dependency
 
-Promoted to a skill: invoke `software-design-plugin:design-diy-vs-dependency`
+Promoted to a skill: invoke `code-quality-plugin:design-diy-vs-dependency`
 before depending on a heavy single-purpose tool — a GUI wrapping a mechanical
 operation, a bundled runtime, an unaudited or non-cross-platform binary.
 

@@ -386,8 +386,7 @@ read -r -d '' overlay <<'OVERLAY' || true
     "macos-plugin@laurigates-claude-plugins": true,
     "kitty-plugin@laurigates-claude-plugins": true,
     "linux-plugin@laurigates-claude-plugins": true,
-    "session-plugin@laurigates-claude-plugins": true,
-    "software-design-plugin@laurigates-claude-plugins": true
+    "session-plugin@laurigates-claude-plugins": true
   },
   "extraKnownMarketplaces": {
     "laurigates-claude-plugins": {
