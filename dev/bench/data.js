@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798752022608,
+  "lastUpdate": 1798752604652,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -10119,6 +10119,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.009137523400000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "bda7d2ad76d749c68b7a96daa9cff48407af7147",
+          "message": "docs(linux): document mounting a VHDX image (#749)\n\nAdds a Linux section to `docs/platform_specific.md` covering how to\nmount a VHDX image so a normal user can read the files: `qemu-nbd` to\nattach it, then `ntfs3` with `uid`/`gid` options.\n\nThe read-only attach and mount were run on kernel 7.2.15 with a 250 GB\nimage. The detach commands and the read-write variant have not been run.",
+          "timestamp": "2026-12-31T21:29:17Z",
+          "tree_id": "3e011e3cb42b53b3bdd70ce744b59a8f2ff0f561",
+          "url": "https://github.com/laurigates/dotfiles/commit/bda7d2ad76d749c68b7a96daa9cff48407af7147"
+        },
+        "date": 1798752604298,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.16579146600000003,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.001628006,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0013520256000000002,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.0621080544,
             "unit": "s"
           }
         ]
