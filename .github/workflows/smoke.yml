@@ -107,6 +107,10 @@ jobs:
         # ~/.claude/settings.json modify_ script's JSON, plus planted-bad controls.
         run: tests/test-claude-config.sh
 
+      - name: Check API key rotation
+        # scripts/api-keys.sh against stubbed gcloud/fnox/gh/curl.
+        run: tests/test-api-keys.sh
+
       - name: Check cloud-env fails loudly
         # The cloud setup script's bootstrap/check (dot_local/bin/executable_cloud-env)
         # against stubbed claude/chezmoi; also shellchecks the extension-less script.
@@ -338,3 +342,6 @@ jobs:
         # The runner and every migration run under the system bash, which a
         # Mac without Homebrew bash first on PATH uses for `just migrate`.
         run: MIGRATIONS_BASH=/bin/bash /bin/bash tests/test-migrations.sh
+
+      - name: Check API key rotation under macOS /bin/bash (3.2)
+        run: API_KEYS_BASH=/bin/bash /bin/bash tests/test-api-keys.sh

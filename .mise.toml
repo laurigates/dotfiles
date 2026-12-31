@@ -68,7 +68,7 @@ fi
 # ----------------------------------------------------------------------------
 [tasks.test]
 description = "Run all tests (linting + setup verification + plugin refs + context budget + container testing)"
-depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:plugins-reconcile-keys", "test:telegram-check", "test:telegram-config-exit", "test:telegram-send-file", "test:fnox-mcp-header", "test:claude-mcp-user-prune", "test:mcp-github", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
+depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:plugins-reconcile-keys", "test:telegram-check", "test:telegram-config-exit", "test:telegram-send-file", "test:fnox-mcp-header", "test:api-keys", "test:claude-mcp-user-prune", "test:mcp-github", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
 
 [tasks."test:setup"]
 description = "Test initial setup script handles missing commands gracefully (Issue #128)"
@@ -193,6 +193,10 @@ run = "tests/test-telegram-check.sh"
 [tasks."test:fnox-mcp-header"]
 description = "Regression test: fnox-mcp-header prints one JSON header from a fnox secret and fails cleanly when it cannot resolve (ADR-0026)"
 run = "tests/test-fnox-mcp-header.sh"
+
+[tasks."test:api-keys"]
+description = "Regression test: api-keys.sh stores a key only after the provider accepts it, never prints it, and flags rejected or expiring keys (ADR-0026)"
+run = "tests/test-api-keys.sh"
 
 [tasks."test:claude-mcp-user-prune"]
 description = "Regression test: claude-mcp-user-prune keeps only remote user-scope MCP servers, dry-run first (#646)"
