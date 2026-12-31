@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Compare boot phases (seconds) across recent boots, newest first.
+# Usage: boot-times [count] [pattern...]   (default count 10)
+# Each fixed-string pattern adds a yes/no column: was it in that boot's kernel log?
+set -uo pipefail
+
+count=${1:-10}
+[[ $count =~ ^[1-9][0-9]*$ ]] || { echo "Usage: boot-times [count] [pattern...]" >&2; exit 2; }
+patterns=("${@:2}")
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# "1min 2.345s", "2.345s" or "345ms" -> seconds
+secs() {
+  awk -v s="$1" 'BEGIN {
+    n = split(s, p, " "); t = 0
+    for (i = 1; i <= n; i++) {
+      v = p[i] + 0
+      if (p[i] ~ /min$/) t += v * 60
+      else if (p[i] ~ /ms$/) t += v / 1000
+      else t += v
+    }
+    printf "%.1f", t }'
+}
+
+row() { # boot offset
+  local line log kernel phase pattern hit out=""
+  line=$(journalctl -b "-$1" _PID=1 --no-pager -o short-iso -g 'Startup finished in .*\(kernel\)' 2>/dev/null | grep 'Startup finished')
+  line=${line%%$'\n'*}
+  [[ -n $line ]] || return 0
+  for phase in firmware loader kernel userspace; do
+    if [[ $line =~ ([0-9][0-9.a-z\ ]*)\ \($phase\) ]]; then
+      out+=$(printf '%10s' "$(secs "${BASH_REMATCH[1]}")")
+    else
+      out+=$(printf '%10s' -)
+    fi
+  done
+  out+=$(printf '%8s' "$(secs "$(sed -E 's/.* = ([^=]*[a-z])\.?$/\1/' <<<"$line")")")
+  log=$(journalctl -k -b "-$1" --no-pager -o cat 2>/dev/null)
+  for pattern in "${patterns[@]}"; do
+    hit=no
+    grep -qF -- "$pattern" <<<"$log" && hit=yes
+    out+=$(printf '  %-*s' "$((${#pattern} > 3 ? ${#pattern} : 3))" "$hit")
+  done
+  kernel=$(grep -m1 -oE '^Linux version [^ ]+' <<<"$log")
+  printf '%-17s%s  %s\n' "${line:0:16}" "$out" "${kernel#Linux version }"
+}
+
+for ((n = 0; n < count; n++)); do
+  row "$n" >"$tmp/$(printf '%04d' "$n")" &
+  (((n + 1) % 8 == 0)) && wait
+done
+wait
+
+printf '%-17s%10s%10s%10s%10s%8s' BOOT firmware loader kernel userspace total
+for pattern in "${patterns[@]}"; do printf '  %-3s' "$pattern"; done
+printf '  %s\n' version
+cat "$tmp"/*

@@ -60,3 +60,7 @@ Library/
 # apply that saw a new Claude CLI (#542). dot_zfunc is not exact_, so the
 # ignored target survives.
 .zfunc/_claude
+# Reads the systemd journal, so it only works on Linux.
+{{ if ne .chezmoi.os "linux" }}
+.local/bin/boot-times
+{{ end }}

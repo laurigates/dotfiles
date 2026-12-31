@@ -46,6 +46,8 @@ RUNTIME_ENTRIES=(
     workflows/evaluate-skill.workflow.js
     # Claude Code
     state/mcp-discover-verdicts.json
+    rm-guard/fixture/rm
+    cc-plugin-buddy/buddies.json
     # Writer unknown
     settings.json.bak
     # .chezmoiignore "Runtime directories created by Claude Code"
