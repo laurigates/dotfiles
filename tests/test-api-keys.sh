@@ -124,6 +124,15 @@ check "check: expiring key exits 1" test "$rc" = 1
 check "check: expiring key is flagged" grep -qE "OPENAI_API_KEY +EXPIRING +$soon" "$WORK/soon.out"
 check "check: far expiry is OK" grep -qE 'GEMINI_API_KEY +OK +2999-01-01' "$WORK/soon.out"
 
+mkdir "$WORK/gsm/other-key"
+printf x >"$WORK/gsm/other-key/1"
+echo "{\"expires\":\"$soon\"}" >"$WORK/gsm/other-key/ann"
+echo 'OTHER_KEY = { provider = "gsm", value = "other-key" }' >>"$WORK/fnox/local.toml"
+run untested check OTHER_KEY </dev/null
+check "check: expiring untestable key exits 1" test "$rc" = 1
+check "check: expiring untestable key is flagged" has "$WORK/untested.out" EXPIRING
+echo '[secrets]' >"$WORK/fnox/local.toml"
+
 rm "$WORK/gsm/openai-api-key/1"
 run missing check OPENAI_API_KEY </dev/null
 check "check: missing key exits 1" test "$rc" = 1
@@ -146,6 +155,7 @@ check "rotate: old version disabled" test -e "$WORK/gsm/openai-api-key/1.off"
 check "rotate: new version stays enabled" test ! -e "$WORK/gsm/openai-api-key/2.off"
 check "rotate: secret set in both repos" test "$(cat "$WORK/gh-set")" = "$(printf 'owner/a good-openai-2\nowner/b good-openai-2')"
 check "rotate: expiry saved" has "$WORK/gsm/openai-api-key/ann" 2027-06-01
+check "rotate: says to revoke the old key" has "$WORK/rot.out" "- Revoke the old key"
 check "rotate: manual copy listed" has "$WORK/rot.out" "the NAS app"
 check "rotate: key not in output" hasnt "$WORK/rot.out" good-openai
 check "rotate: key not in argv" hasnt "$WORK/argv" good-openai
@@ -171,6 +181,7 @@ check "malformed key: exits 1" test "$rc" = 1
 run ghfail rotate OPENAI_API_KEY --repos owner/broken,owner/a <<<good-openai-2
 check "GitHub failure: exits 1" test "$rc" = 1
 check "GitHub failure: names the repo" has "$WORK/ghfail.out" "not set in: owner/broken"
+check "GitHub failure: does not say to revoke" hasnt "$WORK/ghfail.out" "- Revoke"
 check "GitHub failure: other repo still set" has "$WORK/gh-set" "owner/a good-openai-2"
 
 rm -rf "$WORK/gsm/gemini-api-key"

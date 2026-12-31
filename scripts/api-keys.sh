@@ -8,7 +8,8 @@
 #
 # check   Calls each provider with the stored key. Exit 1 when a key is
 #         rejected, missing, or expires within KEY_WARN_DAYS (14) days, or when
-#         it could not be tested. In a Claude Code cloud session it sends no key,
+#         the test itself failed. UNTESTED (no provider_info entry) is not a
+#         failure. In a Claude Code cloud session it sends no key,
 #         so it tests the copy the session's proxy adds.
 # rotate  Reads the new key from a hidden prompt (or stdin), tests it, stores it
 #         as a new version, reads it back through fnox, sets it as a GitHub
@@ -47,18 +48,18 @@ provider_info() {
   esac
 }
 
-# declared: "NAME<TAB>secret-id" for every fnox secret stored in Secret Manager.
+# declared: "NAME secret-id" for every fnox secret stored in Secret Manager.
 declared() {
   local f
   for f in "$FNOX_DIR/config.toml" "$FNOX_DIR/local.toml"; do
     [[ -f "$f" ]] || continue
-    sed -nE '/provider *= *"gsm"/s/^([A-Za-z_][A-Za-z0-9_]*) *=.*[{,] *value *= *"([^"]+)".*/\1	\2/p' "$f"
+    sed -nE '/provider *= *"gsm"/s/^([A-Za-z_][A-Za-z0-9_]*) *=.*[{,] *value *= *"([^"]+)".*/\1 \2/p' "$f"
   done
 }
 
 secret_id() {
   local id
-  id="$(declared | awk -F'\t' -v n="$1" '$1 == n { print $2; exit }')"
+  id="$(declared | awk -v n="$1" '$1 == n { print $2; exit }')"
   [[ -n "$id" ]] || die "$1 is not a Secret Manager key. Add it to $FNOX_DIR/local.toml under [secrets]:
   $1 = { provider = \"gsm\", value = \"$(tr '[:upper:]_' '[:lower:]-' <<<"$1")\" }"
   printf '%s\n' "$id"
@@ -102,7 +103,7 @@ cmd_check() {
   local name id value meta expires result limit rc=0 names
   if in_cloud; then need curl; else setup_gsm; fi
   names="$*"
-  [[ -n "$names" ]] || names="$(declared | cut -f1 | sort -u | tr '\n' ' ')"
+  [[ -n "$names" ]] || names="$(declared | cut -d' ' -f1 | sort -u | tr '\n' ' ')"
   [[ -n "${names// /}" ]] || die "no Secret Manager keys declared in $FNOX_DIR"
   limit="$(date -v+"$WARN_DAYS"d +%F 2>/dev/null || date -d "+$WARN_DAYS days" +%F)"
 
@@ -118,7 +119,7 @@ cmd_check() {
       meta="$(gsm describe "$id" --format=json 2>/dev/null)" || meta='{}'
       expires="$(annotation "$meta" expires)"
       expires="${expires:-not recorded}"
-      if [[ "$expires" == [0-9]* && ! "$expires" > "$limit" && "$result" == OK ]]; then result=EXPIRING; fi
+      if [[ "$expires" == [0-9]* && ! "$expires" > "$limit" && "$result" =~ ^(OK|UNTESTED)$ ]]; then result=EXPIRING; fi
     fi
     printf '%-24s %-14s %s\n' "$name" "$result" "$expires"
     case "$result" in OK | UNTESTED) ;; *) rc=1 ;; esac
@@ -217,7 +218,11 @@ cmd_rotate() {
   echo "  - Claude cloud environment: replace the key under Network secrets, then run"
   echo "    'just -g key-check $name' in a cloud session"
   [[ -z "$manual" ]] || echo "  - $manual"
-  echo "  - Revoke the old key${PAGE:+: $PAGE}"
+  if [[ -z "$failed" ]]; then
+    echo "  - Revoke the old key${PAGE:+: $PAGE}"
+  else
+    echo "  - Do not revoke the old key yet: it is still in use in$failed"
+  fi
   echo "  - Restart programs that hold the old key, such as Claude Code's MCP servers"
   [[ -z "$failed" ]] || die "GitHub secret not set in:$failed. Run the same command again with the same key."
 }
@@ -225,6 +230,6 @@ cmd_rotate() {
 case "${1:-}" in
   check) shift; cmd_check "$@" ;;
   rotate) shift; cmd_rotate "$@" ;;
-  -h | --help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h | --help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) usage ;;
 esac
