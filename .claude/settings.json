@@ -103,7 +103,6 @@
     "python-plugin@laurigates-claude-plugins": true,
     "rust-plugin@laurigates-claude-plugins": false,
     "session-plugin@laurigates-claude-plugins": true,
-    "software-design-plugin@laurigates-claude-plugins": false,
     "taskwarrior-plugin@laurigates-claude-plugins": true,
     "terraform-plugin@laurigates-claude-plugins": false,
     "testing-plugin@laurigates-claude-plugins": true,
