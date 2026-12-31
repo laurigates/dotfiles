@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798751438532,
+  "lastUpdate": 1798752022608,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -10075,6 +10075,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.013827687400000002,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ac83e43cf867a28f494cf31d2442c095ec110ae2",
+          "message": "docs(debugging): add GNOME Shell ignored-clicks recovery (#748)\n\nAdds a section to `docs/debugging.md` for the case where mouse clicks\nstop working in every window on GNOME/X11 while the keyboard still\nworks.\n\n- How to tell it apart from a single frozen app: try clicking in a\nsecond app.\n- The fix that worked on 2026-12-31: `Alt+F2`, `r`, Enter.\n- Follow-up checks, and how to test without the `pop-shell` extension if\nit recurs.\n\nThe root cause is unconfirmed, and the section says so. Docs only; the\npre-commit hooks passed.",
+          "timestamp": "2026-12-31T21:19:44Z",
+          "tree_id": "1139aeb2cff668b89de571cc11d77c2a03ee355c",
+          "url": "https://github.com/laurigates/dotfiles/commit/ac83e43cf867a28f494cf31d2442c095ec110ae2"
+        },
+        "date": 1798752022343,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.08831167000000001,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.0012118644,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010079638,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.009137523400000002,
             "unit": "s"
           }
         ]
