@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798750765367,
+  "lastUpdate": 1798751438532,
   "repoUrl": "https://github.com/laurigates/dotfiles",
   "entries": {
     "Benchmark": [
@@ -10031,6 +10031,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "nvim startup",
             "value": 0.0131912966,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lauri.gates@gmail.com",
+            "name": "Lauri Gates",
+            "username": "laurigates"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f9f18cdfef994491f22a2e34b7f5c5963f19ffd3",
+          "message": "fix(claude): keep rm-guard and cc-plugin-buddy on apply (#746)\n\n`chezmoi apply` would delete `~/.claude/rm-guard/` and\n`~/.claude/cc-plugin-buddy/`: `~/.claude` is an `exact_` directory and\nneither entry was ignored. Claude Code creates both. `rm-guard/` holds\nthe `rm` stand-in that running sessions have first on `PATH`.\n\nBoth are now in `exact_dot_claude/.chezmoiignore`, with fixtures in\n`tests/test-claude-runtime-ignored.sh`.\n\nChecked locally:\n- The test fails with only the fixtures added, naming both directories,\nand passes with the ignore entries.\n- `chezmoi status` against the real home directory from this branch no\nlonger lists either deletion.",
+          "timestamp": "2026-12-31T21:09:47Z",
+          "tree_id": "522bb163996ffbbd229a927c8955be5e0ed80e9b",
+          "url": "https://github.com/laurigates/dotfiles/commit/f9f18cdfef994491f22a2e34b7f5c5963f19ffd3"
+        },
+        "date": 1798751437915,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "chezmoi apply --dry-run",
+            "value": 0.11827169866666666,
+            "unit": "s"
+          },
+          {
+            "name": "zsh startup",
+            "value": 0.001183843,
+            "unit": "s"
+          },
+          {
+            "name": "bash startup",
+            "value": 0.0010331576,
+            "unit": "s"
+          },
+          {
+            "name": "nvim startup",
+            "value": 0.013827687400000002,
             "unit": "s"
           }
         ]
