@@ -710,6 +710,12 @@ called  "release PR in an org repo: --repo and --squash" 'gh pr merge 3 --repo a
 uncalled "bot release PRs merge without the typed confirmation" 'merge>'
 uncalled "a merge in one repo does not update a PR in another" 'gh pr update-branch'
 
+# util-linux column escapes non-ASCII bytes in a non-UTF-8 locale (#631).
+reset
+release 4 lauri/tool author=mallory bot=false
+(export LC_ALL=C; run ghrp)
+shown "under LC_ALL=C the warning marker is not escaped" '⚠mallory'
+
 reset
 pr 4 repo=acme/api release=true author=mallory
 pr 6 repo=lauri/tool release=true

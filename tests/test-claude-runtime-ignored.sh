@@ -48,6 +48,8 @@ RUNTIME_ENTRIES=(
     state/mcp-discover-verdicts.json
     rm-guard/fixture/rm
     cc-plugin-buddy/buddies.json
+    # Claude Desktop, on a machine it reaches over SSH
+    remote/fixture
     # Writer unknown
     settings.json.bak
     # .chezmoiignore "Runtime directories created by Claude Code"

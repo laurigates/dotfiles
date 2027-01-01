@@ -25,7 +25,10 @@ directory, and the suite sources it through GH_WRAPPERS_SRC.
      BROKEN    the suite stopped without reporting any assertion, e.g. the
                mutant does not parse
 
-Exit status: 0 when every mutation is KILLED, 1 otherwise.
+A mutation whose effect this machine's tools cannot show is printed as N/A
+and not run.
+
+Exit status: 0 when every mutation that ran is KILLED, 1 otherwise.
 
 It runs the suite once per mutation, so it is a separate mise task
 (`mise run test:gh-wrappers-teeth`) and not part of `mise run test`.
@@ -43,6 +46,9 @@ SOURCE = REPO / "private_dot_config/zsh/gh-wrappers.zsh"
 SUITE = REPO / "tests/test-gh-wrappers.zsh"
 
 # (name, target text, replacement, fragment of an assertion that must fail)
+# Only a `column` that escapes non-ASCII bytes can show this one (see column_escapes).
+LOCALE_MUTATION = "picker rows are aligned in the caller's locale"
+
 MUTATIONS = [
     ("trust gate lets everyone through",
      '    *)        _gh_confirm_external "$repo" "$num" "$login" "$trust" "$title" ;;',
@@ -142,6 +148,10 @@ MUTATIONS = [
      '    awk \'{repo=$1; num=$2; sub(/^#/,"",num); $1=$2=$3="";',
      '    awk \'{repo=$1; num=$2; sub(/^#/,"",num); $1=$2="";',
      "the selected row's title reaches the summary whole"),
+    (LOCALE_MUTATION,
+     "    LC_ALL=C.UTF-8 column -t -s $'\\t'",
+     "    column -t -s $'\\t'",
+     "under LC_ALL=C the warning marker is not escaped"),
     ("ghrp: the release label is not searched for",
      "  list=$(gh search prs --state open --label 'autorelease: pending' \\",
      "  list=$(gh search prs --state open \\",
@@ -222,6 +232,14 @@ def run_suite(zsh, source):
     return r.returncode, failed, out
 
 
+def column_escapes():
+    """Whether this machine's `column` escapes non-ASCII bytes in the C locale.
+    util-linux does, BSD column (macOS) does not."""
+    out = subprocess.run(["column", "-t"], input="⚠\n".encode(), capture_output=True,
+                         env={**os.environ, "LC_ALL": "C"}).stdout
+    return "⚠".encode() not in out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--zsh", default="zsh", help="zsh to run the suite with (default: zsh on PATH)")
@@ -229,6 +247,7 @@ def main():
 
     orig = SOURCE.read_text(encoding="utf-8")
     problems = 0
+    skipped = 0
     with tempfile.TemporaryDirectory(prefix="gh-wrappers-teeth.") as tmp:
         copy = Path(tmp) / "gh-wrappers.zsh"
 
@@ -242,6 +261,10 @@ def main():
         print(f"unmutated: {summary.group(0)}")
 
         for name, old, new, expect in MUTATIONS:
+            if name == LOCALE_MUTATION and not column_escapes():
+                print(f"N/A     {name}: this `column` prints UTF-8 in the C locale")
+                skipped += 1
+                continue
             count = orig.count(old)
             if count != 1:
                 print(f"NOTARGET  {name}: target occurs {count} times, expected 1")
@@ -272,7 +295,7 @@ def main():
     if problems:
         print(f"{problems} of {len(MUTATIONS)} mutations were not killed.")
         return 1
-    print(f"All {len(MUTATIONS)} mutations killed.")
+    print(f"All {len(MUTATIONS) - skipped} mutations killed" + (f", {skipped} not applicable here." if skipped else "."))
     return 0
 
 

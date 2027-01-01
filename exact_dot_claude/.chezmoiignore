@@ -91,6 +91,11 @@ ssh/
 # is a string in the Claude Code CLI binary).
 state/
 
+# Claude Code CLI builds and the server log that Claude Desktop puts on a machine
+# it connects to over SSH; running remote sessions use them. Seen on pop-os
+# 2027-01-01 (about 300 MB); the writer is inferred from the contents.
+remote/
+
 # Claude Code's stand-in for rm, first on PATH for its shell commands, plus the
 # codes it records per session. Running sessions use it.
 rm-guard/

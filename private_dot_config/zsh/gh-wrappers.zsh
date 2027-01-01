@@ -39,10 +39,23 @@ _gh_jq_pr_defs() {
 '
 }
 
+# Align tab-separated picker rows. util-linux `column` escapes every non-ASCII
+# byte when the locale is not UTF-8 (`⚠ext` → `\xe2\x9a\xa0ext` under LC_ALL=C),
+# so run it in C.UTF-8 then. A UTF-8 locale is left alone.
+_gh_align() {
+  setopt local_options extended_glob
+  zmodload zsh/langinfo 2>/dev/null
+  if [[ ${langinfo[CODESET]:-} == (#i)utf(-|)8 ]]; then
+    column -t -s $'\t'
+  else
+    LC_ALL=C.UTF-8 column -t -s $'\t'
+  fi
+}
+
 # Colourise gh fzf-picker tables *after* `column -t` has aligned them, so the
 # padding widths are computed on plain text and the escapes (zero-width under
 # fzf --ansi) never shift a column. Shared by every gh picker below.
-#   … | column -t -s $'\t' | _gh_paint | fzf --ansi …
+#   … | _gh_align | _gh_paint | fzf --ansi …
 _gh_paint() {
   awk '
     {
@@ -229,7 +242,7 @@ ghi() {
         (.createdAt | fromdateiso8601 | strftime("%Y-%m-%d")),
         .title[:60]
       ] | @tsv' | \
-      column -t -s $'\t' | \
+      _gh_align | \
       _gh_paint | \
       fzf --ansi --multi --layout=reverse \
           --header $'Tab mark · ^a all · ⏎ hand to Claude · ^t toggle preview · ^d/u scroll\n#       Labels               Created     Title' \
@@ -321,7 +334,7 @@ ghpc() {
         .headRefName[:25],
         .title[:45]
       ] | @tsv' | \
-      column -t -s $'\t' | \
+      _gh_align | \
       _gh_paint | \
       fzf --ansi \
           --header '#       State  CI    Review  Branch                    Title' \
@@ -909,7 +922,7 @@ _gh_pr_multi_select() {
                   printf "%s\t%s", $1, who
                   for (i = 4; i <= NF; i++) printf "\t%s", $i
                   printf "\n" }' | \
-    column -t -s $'\t' | \
+    _gh_align | \
     _gh_paint | \
     fzf --ansi --multi "${fzf_extra[@]}" \
         --header "Tab mark · ^a all · ⏎ confirm ${verb}-merge · ^t toggle preview · ^l failed logs · ^o overview · ^d/u scroll${show_ext:+ · ⚠ = EXTERNAL, needs typed confirm}" \
@@ -1095,7 +1108,7 @@ _gh_pr_pick() {
         .headRefName[:25],
         .title[:50]
       ] | @tsv' | \
-    column -t -s $'\t' | \
+    _gh_align | \
     _gh_paint | \
     fzf --ansi --tac \
         --preview 'GH_FORCE_TTY=1 gh pr view {1} && echo && echo "── Files ──" && gh pr diff {1} | git apply --stat 2>/dev/null' \
@@ -1116,7 +1129,7 @@ _gh_issue_pick() {
         (.updatedAt | fromdateiso8601 | strftime("%Y-%m-%d")),
         .title[:60]
       ] | @tsv' | \
-    column -t -s $'\t' | \
+    _gh_align | \
     _gh_paint | \
     fzf --ansi \
         --preview 'GH_FORCE_TTY=1 gh issue view {1}' \
@@ -1141,7 +1154,7 @@ _gh_run_pick() {
         .headBranch[:20],
         .displayTitle[:45]
       ] | @tsv' 2>/dev/null | \
-    column -t -s $'\t' | \
+    _gh_align | \
     _gh_paint | \
     fzf --ansi \
         --preview 'GH_FORCE_TTY=1 gh run view {1}' \
@@ -1162,7 +1175,7 @@ _gh_workflow_pick() {
         (if .state == "active" then "✓active" else "✗\(.state)" end),
         .name[:50]
       ] | @tsv' 2>/dev/null | \
-    column -t -s $'\t' | \
+    _gh_align | \
     _gh_paint | \
     fzf --ansi \
         --preview 'GH_FORCE_TTY=1 gh workflow view {1}' \
@@ -1219,7 +1232,7 @@ ghrr() {
     nums=(${(f)"$(gh pr list --limit 100 --json number,title,headRefName,body \
         --jq '.[] | select(.body | contains("- [ ] <!-- rebase-check -->"))
               | "#\(.number)\t\(.headRefName[:40])\t\(.title[:60])"' 2>/dev/null |
-      column -t -s $'\t' |
+      _gh_align |
       fzf --multi --layout=reverse \
           --header 'Tab mark · ^a all · ⏎ tick Renovate rebase box' \
           --bind 'tab:toggle+down,btab:toggle+up,ctrl-a:select-all' \
@@ -1303,7 +1316,7 @@ ghrp() {
       printf "\n" }')
 
   local selections
-  selections=$(print -r -- "$display" | column -t -s $'\t' | _gh_paint | \
+  selections=$(print -r -- "$display" | _gh_align | _gh_paint | \
       fzf --ansi --multi --tac \
           --header 'Tab mark · ^a all · ⏎ confirm squash-merge · ^t toggle preview · ^d/u scroll · ⚠ = EXTERNAL' \
           --bind 'tab:toggle+down,btab:toggle+up' \
