@@ -85,7 +85,7 @@ jobs:
         # Same pin as smoke.yml (#440); tests/test-ci-pins.sh keeps them equal.
         env:
           # renovate: datasource=pypi depName=prek
-          PREK_VERSION: 0.6.1
+          PREK_VERSION: 0.6.2
         run: pip install "prek==$PREK_VERSION"
 
       - name: Setup mise
@@ -103,7 +103,7 @@ jobs:
         # customManagers entry in renovate.json5.
         env:
           # renovate: datasource=npm depName=@anthropic-ai/claude-code
-          CLAUDE_CODE_VERSION: 2.1.351
+          CLAUDE_CODE_VERSION: 2.1.358
         run: |
           npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           echo "Claude CLI version: $(claude --version)"
