@@ -151,7 +151,9 @@ worktree-audit root="":
     set -euo pipefail
 
     if [ -n "{{root}}" ]; then
-      mapfile -t repos < <(find "{{root}}" -mindepth 1 -maxdepth 3 -type d -name .git -prune 2>/dev/null \
+      mapfile -t repos < <(find "{{root}}" -mindepth 1 -maxdepth 6 \
+        \( -name node_modules -o -name .venv -o -name target \) -prune \
+        -o -type d -name .git -prune -print 2>/dev/null \
         | sed 's#/\.git$##' | sort)
     else
       repos=("$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")
@@ -239,13 +241,19 @@ worktree-audit root="":
           fi
         fi
 
+        # `worktree remove` deletes ignored files without asking, so name them.
+        # Regenerable caches and dependency trees are left out.
+        ignored=$(git -C "$wt" status --porcelain --ignored | sed -n 's/^!! //p' \
+          | grep -vE '(^|/)(__pycache__|\.[a-z]+_cache|node_modules|\.venv|target)/$' || true)
+        [ -n "$ignored" ] && why="$why; ignored: $(printf '%s' "$ignored" | paste -sd' ' -)"
+
         row "$verdict" "$pr" "$why"
         [ "$verdict" = MERGED ] && removes+=("git -C '$repo' worktree remove '$wt'")
       done <<<"$wts"
     done
 
     if [ ${#removes[@]} -gt 0 ]; then
-      echo; echo "# ${#removes[@]} merged worktree(s) safe to remove (branches are kept):"
+      echo; echo "# ${#removes[@]} merged worktree(s) to remove (branches are kept; files listed as ignored are deleted):"
       printf '%s\n' "${removes[@]}"
     fi
     if [ ${#prunes[@]} -gt 0 ]; then

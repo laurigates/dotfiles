@@ -68,7 +68,7 @@ fi
 # ----------------------------------------------------------------------------
 [tasks.test]
 description = "Run all tests (linting + setup verification + plugin refs + context budget + container testing)"
-depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:renovate-triage-buckets", "test:plugins-reconcile-keys", "test:telegram-check", "test:telegram-config-exit", "test:telegram-send-file", "test:fnox-mcp-header", "test:api-keys", "test:claude-mcp-user-prune", "test:mcp-github", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
+depends = ["lint", "test:setup", "test:plugin-refs", "test:context-budget", "test:shell-precedence", "test:ci-pins", "test:mise-tasks", "test:pi-settings", "test:gh-completion", "test:just-completion", "test:gh-wrappers", "test:chezmoi-exact-guard", "test:chezmoi-target-guard", "test:chezmoi-worktree-source-guard", "test:hook-doc-citations", "test:post-sync", "test:chezmoi-root-meta", "test:claude-completion", "test:cloud-env", "test:repos-bootstrap", "test:reclaim", "test:claude-config", "test:renovate-triage", "test:branch-audit", "test:worktree-audit", "test:renovate-triage-buckets", "test:plugins-reconcile-keys", "test:telegram-check", "test:telegram-config-exit", "test:telegram-send-file", "test:fnox-mcp-header", "test:api-keys", "test:claude-mcp-user-prune", "test:mcp-github", "test:ai-quota", "test:downloads-tidy", "test:migrations", "docker"]
 
 [tasks."test:setup"]
 description = "Test initial setup script handles missing commands gracefully (Issue #128)"
@@ -125,6 +125,10 @@ run = "tests/test-gh-completion.sh"
 [tasks."test:branch-audit"]
 description = "Regression test: branch-audit calls a branch MERGED only when its tip is inside the merged PR, finds PRs by upstream name and by commit, and marks remote-backed branches ONREMOTE"
 run = "tests/test-branch-audit.sh"
+
+[tasks."test:worktree-audit"]
+description = "Regression test: worktree-audit names the ignored files a removal would delete and finds nested repos without walking dependency trees"
+run = "tests/test-worktree-audit.sh"
 
 [tasks."test:just-completion"]
 description = "Regression test: `just <module>::<TAB>` completes module recipes and the grouped root-recipe path still works"
